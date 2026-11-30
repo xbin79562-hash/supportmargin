@@ -1,5 +1,7 @@
 import {
+  computeEffectiveCostPerTicket,
   computeScenario,
+  formatCostPerTicket,
   isAiCoverage,
   normalizeInputs,
   type AiCoverage,
@@ -50,6 +52,12 @@ function coverageLabel(value: unknown): string | null {
   return isAiCoverage(value) ? AI_COVERAGE_LABELS[value] : null;
 }
 
+function perTicket(monthlyCost: number, tickets: number): string {
+  return `(${formatCostPerTicket(
+    computeEffectiveCostPerTicket(monthlyCost, tickets),
+  )}/ticket)`;
+}
+
 function productMeta(catalog: PricingCatalog, key: string) {
   return (catalog.products as Record<string, { aiCoverage?: unknown }>)[key];
 }
@@ -76,10 +84,10 @@ export function buildComparisonBrief({
 
   lines.push("Gorgias-style modeled baseline (ticket overage + AI resolution charges)");
   lines.push(
-    `- Monthly plan: ${money(monthly.gorgias.monthly, currency, 0)} / mo — ${monthly.gorgias.tier.label} tier, ${count(monthly.gorgias.overageTickets)} overage tickets, ${count(monthly.aiResolutions)} AI resolutions`,
+    `- Monthly plan: ${money(monthly.gorgias.monthly, currency, 0)} / mo — ${monthly.gorgias.tier.label} tier, ${count(monthly.gorgias.overageTickets)} overage tickets, ${count(monthly.aiResolutions)} AI resolutions ${perTicket(monthly.gorgias.monthly, normalized.tickets)}`,
   );
   lines.push(
-    `- Annual plan: ${money(annual.gorgias.monthly, currency, 0)} / mo — ${annual.gorgias.tier.label} tier`,
+    `- Annual plan: ${money(annual.gorgias.monthly, currency, 0)} / mo — ${annual.gorgias.tier.label} tier ${perTicket(annual.gorgias.monthly, normalized.tickets)}`,
   );
   lines.push("");
 
@@ -92,7 +100,7 @@ export function buildComparisonBrief({
         ? ` — ${NOT_LIKE_FOR_LIKE_NOTE}`
         : "";
     lines.push(
-      `- ${card.label}: ${money(card.monthly, currency, 0)} / mo monthly plan · ${money(annualCard?.annual ?? 0, currency, 0)} / mo annual plan${badge ? ` [${badge}]` : ""}${note}`,
+      `- ${card.label}: ${money(card.monthly, currency, 0)} / mo monthly plan · ${money(annualCard?.annual ?? 0, currency, 0)} / mo annual plan${badge ? ` [${badge}]` : ""}${note} ${perTicket(card.monthly, normalized.tickets)}`,
     );
   }
   lines.push("");

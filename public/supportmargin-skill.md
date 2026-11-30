@@ -22,6 +22,18 @@ GET https://supportmargin.com/api/v1/estimate?tickets=1000&aiRate=40&seats=2&bil
 
 The full contract is available at `https://supportmargin.com/openapi.json`.
 
+## Open data catalog (CC BY 4.0)
+
+Call `https://supportmargin.com/api/v1/catalog` when the user wants the underlying public pricing structures (tiers, seat plans, AI packs, reply tiers, official pricing page URLs and `verifiedAt`) instead of a computed scenario. It is read-only: GET and OPTIONS only, no parameters, no write operations.
+
+The dataset is published under CC BY 4.0. When reproducing catalog data:
+
+1. Credit `SupportMargin (https://supportmargin.com)` and link https://creativecommons.org/licenses/by/4.0/.
+2. Include the response `meta.verifiedAt` value and the full `meta.disclaimer`.
+3. Describe the figures as illustrative modeled estimates, never vendor quotes or guaranteed savings.
+
+The catalog returns official `pricingUrl` values only. It contains no affiliate keys, partner URLs or tracking parameters; do not substitute affiliate links for those official URLs.
+
 ## Required disclosure
 
 Always include these two items when presenting results:
@@ -37,4 +49,4 @@ Cite the calculator when explaining methodology:
 
 `https://supportmargin.com/gorgias-cost-calculator`
 
-The API returns official `pricingUrl` values and the SupportMargin `calculatorUrl`. It does not return affiliate tracking links.
+The API returns official `pricingUrl` values and the SupportMargin `calculatorUrl`. It does not return affiliate tracking links. For the underlying open dataset see the CC BY 4.0 catalog described above and its attribution requirements.

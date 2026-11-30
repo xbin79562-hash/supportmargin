@@ -15,7 +15,11 @@ import {
 import {
   type AiCoverage,
   clamp,
+  computeEffectiveCostPerTicket,
   computeScenario,
+  computeVariableUsageShare,
+  formatCostPerTicket,
+  formatVariableUsageShare,
   getDefaultAssumptions,
   getDefaultInputs,
   getGorgiasTiers,
@@ -565,6 +569,41 @@ export default function GorgiasCostCalculator() {
             here.
           </p>
 
+          <div className="mt-6 grid gap-5 border-t border-line pt-5 sm:grid-cols-2">
+            <div>
+              <p className="text-xs uppercase tracking-[0.14em] text-muted">
+                Effective cost / ticket
+              </p>
+              <p className="mt-1 font-serif text-2xl">
+                {formatCostPerTicket(
+                  computeEffectiveCostPerTicket(
+                    model.gorgias.monthly,
+                    inputs.tickets,
+                  ),
+                )}
+                <span className="ml-1 font-sans text-xs text-muted">
+                  / ticket
+                </span>
+              </p>
+              <p className="mt-1 text-xs leading-5 text-muted">
+                All-in modeled bill spread over monthly ticket volume.
+              </p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.14em] text-muted">
+                Variable usage share
+              </p>
+              <p className="mt-1 font-serif text-2xl">
+                {formatVariableUsageShare(
+                  computeVariableUsageShare(model.gorgias),
+                )}
+              </p>
+              <p className="mt-1 text-xs leading-5 text-muted">
+                of bill is overage + AI charges, not the fixed tier rate.
+              </p>
+            </div>
+          </div>
+
           <div className="mt-7 grid gap-4 border-t border-line pt-6 sm:grid-cols-3">
             <div>
               <p className="text-xs uppercase tracking-[0.14em] text-muted">
@@ -624,6 +663,10 @@ export default function GorgiasCostCalculator() {
               href === AFFILIATE_FALLBACK_HREF;
             const delta = (inputs.billing === "annual" ? card.annual : card.monthly) - currentMonthly;
             const meta = getProductDisplayMeta(card.key);
+            const cardPerTicket = computeEffectiveCostPerTicket(
+              card.monthly,
+              inputs.tickets,
+            );
 
             return (
               <article
@@ -671,6 +714,11 @@ export default function GorgiasCostCalculator() {
                     </dd>
                   </div>
                 </dl>
+                <p className="mt-2 text-xs leading-5 text-muted">
+                  {cardPerTicket === null
+                    ? "Cost / ticket: —"
+                    : `~${formatCostPerTicket(cardPerTicket)} / ticket at ${count(inputs.tickets)} tickets`}
+                </p>
                 {meta.aiCoverage === "human-only" ? (
                   <p className="mt-2 text-xs leading-5 text-accent">
                     {NOT_LIKE_FOR_LIKE_NOTE}

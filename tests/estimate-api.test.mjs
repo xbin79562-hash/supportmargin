@@ -10,9 +10,14 @@ import {
   POST,
 } from "../src/app/api/v1/estimate/route.ts";
 import {
+  GET as catalogGET,
+  OPTIONS as catalogOPTIONS,
+} from "../src/app/api/v1/catalog/route.ts";
+import {
   computeScenario,
   getDefaultAssumptions,
   getDefaultInputs,
+  PRICING_LABEL,
 } from "../src/lib/pricing/engine.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -166,6 +171,13 @@ test("OpenAPI is valid and llms.txt lists only real local targets", () => {
   assert.ok(openApi.paths["/api/v1/estimate"].get);
   assert.ok(openApi.paths["/api/v1/estimate"].post);
   assert.ok(openApi.paths["/api/v1/estimate"].options);
+  assert.ok(openApi.paths["/api/v1/catalog"].get);
+  assert.ok(openApi.paths["/api/v1/catalog"].options);
+  assert.equal(
+    openApi.components.schemas.CatalogResponse.properties.meta.properties
+      .license.const,
+    "CC-BY-4.0",
+  );
 
   const llms = readProjectFile("public/llms.txt");
   const urls = [...llms.matchAll(/https:\/\/supportmargin\.com\/[^\s)"']+/g)].map(
@@ -181,6 +193,7 @@ test("OpenAPI is valid and llms.txt lists only real local targets", () => {
     ["/about", "src/app/about/page.tsx"],
     ["/affiliate-disclosure", "src/app/affiliate-disclosure/page.tsx"],
     ["/api/v1/estimate", "src/app/api/v1/estimate/route.ts"],
+    ["/api/v1/catalog", "src/app/api/v1/catalog/route.ts"],
     ["/openapi.json", "public/openapi.json"],
     ["/supportmargin-skill.md", "public/supportmargin-skill.md"],
   ]);
@@ -196,4 +209,125 @@ test("OpenAPI is valid and llms.txt lists only real local targets", () => {
       `llms.txt target does not exist: ${urlPath}`,
     );
   }
+});
+
+test("GET /api/v1/catalog returns 200 with 6 products and CC-BY-4.0 metadata", async () => {
+  const response = catalogGET(
+    new Request("https://supportmargin.com/api/v1/catalog"),
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(
+    response.headers.get("content-type"),
+    "application/json; charset=utf-8",
+  );
+  assert.equal(
+    response.headers.get("cache-control"),
+    "public, max-age=3600, s-maxage=86400",
+  );
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.equal(
+    response.headers.get("access-control-allow-methods"),
+    "GET, OPTIONS",
+  );
+
+  const text = await response.text();
+  const body = JSON.parse(text);
+
+  assert.equal(body.meta.license, "CC-BY-4.0");
+  assert.equal(
+    body.meta.attribution,
+    "SupportMargin (https://supportmargin.com)",
+  );
+  assert.equal(
+    body.meta.estimateEndpoint,
+    "https://supportmargin.com/api/v1/estimate",
+  );
+  assert.equal(body.meta.disclaimer, PRICING_LABEL);
+  assert.equal(body.meta.verifiedAt, "2026-11");
+  assert.equal(body.meta.productCount, 6);
+
+  assert.equal(body.products.length, 6);
+  assert.deepEqual(
+    body.products.map((product) => product.id).sort(),
+    ["gorgias", "helpdesk", "livechat", "smartsupp", "text", "zipchat"],
+  );
+  for (const product of body.products) {
+    assert.equal(product.verifiedAt, "2026-11");
+    assert.equal(typeof product.name, "string");
+    assert.equal(typeof product.billingModel, "string");
+    assert.ok(
+      product.pricingUrl.startsWith("https://"),
+      `${product.id} must expose an official pricing URL`,
+    );
+    assert.equal(
+      product.affiliateKey,
+      undefined,
+      `${product.id} leaked affiliateKey`,
+    );
+  }
+  assert.ok(
+    body.products.find((product) => product.id === "gorgias").tiers.length >= 4,
+    "public rate tiers must survive the projection",
+  );
+  assert.ok(text.includes("https://www.gorgias.com/pricing"));
+});
+
+test("GET /api/v1/catalog never emits affiliate or tracking parameters", async () => {
+  const response = catalogGET(
+    new Request("https://supportmargin.com/api/v1/catalog"),
+  );
+  const text = await response.text();
+
+  for (const needle of [
+    "affil=",
+    "utm_source=PP",
+    "utm_campaign",
+    "utm_source",
+    "sub_id",
+    "?a=IVD",
+    "affiliateKey",
+    "sponsored",
+    "nofollow",
+  ]) {
+    assert.equal(
+      text.includes(needle),
+      false,
+      `catalog leaked tracking token: ${needle}`,
+    );
+  }
+});
+
+test("OPTIONS /api/v1/catalog returns read-only CORS preflight", () => {
+  const response = catalogOPTIONS();
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.equal(
+    response.headers.get("access-control-allow-methods"),
+    "GET, OPTIONS",
+  );
+  assert.equal(
+    response.headers.get("access-control-allow-headers"),
+    "Content-Type",
+  );
+  assert.equal(response.headers.get("cache-control"), "no-store");
+});
+
+test("openapi.json, llms.txt and the skill doc document the CC-BY-4.0 catalog", () => {
+  const openApi = JSON.parse(readProjectFile("public/openapi.json"));
+  assert.ok(openApi.paths["/api/v1/catalog"].get);
+  assert.ok(openApi.paths["/api/v1/catalog"].options);
+  assert.ok(openApi.components.schemas.CatalogResponse);
+  assert.ok(openApi.components.schemas.CatalogProduct);
+
+  const llms = readProjectFile("public/llms.txt");
+  assert.ok(llms.includes("https://supportmargin.com/api/v1/catalog"));
+  assert.ok(llms.includes("CC BY 4.0"));
+  assert.ok(llms.includes("SupportMargin (https://supportmargin.com)"));
+  assert.ok(llms.includes("verifiedAt"));
+
+  const skill = readProjectFile("public/supportmargin-skill.md");
+  assert.ok(skill.includes("/api/v1/catalog"));
+  assert.ok(skill.includes("CC BY 4.0"));
+  assert.ok(skill.includes("SupportMargin (https://supportmargin.com)"));
 });

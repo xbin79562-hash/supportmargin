@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  computeEffectiveCostPerTicket,
   computeScenario,
+  computeVariableUsageShare,
+  formatCostPerTicket,
+  formatVariableUsageShare,
   getDefaultAssumptions,
   getDefaultInputs,
   getEligibleGorgiasTiers,
@@ -287,4 +291,103 @@ test("comparison brief contains inputs, all vendors, coverage notes and sourcing
   assert.match(brief, /Illustrative modeled estimates/);
   assert.ok(brief.includes(CALCULATOR_SOURCE_URL));
   assert.doesNotMatch(brief, /guaranteed savings/i);
+});
+
+test("unit economics: default Gorgias is $0.74/ticket with 91.9% variable usage", () => {
+  const inputs = getDefaultInputs();
+  const result = computeScenario(inputs, getDefaultAssumptions(), "monthly");
+
+  assert.equal(result.gorgias.monthly, 740);
+  assert.equal(result.gorgias.ticketOverage, 280);
+  assert.equal(result.gorgias.aiCharges, 400);
+
+  const perTicket = computeEffectiveCostPerTicket(
+    result.gorgias.monthly,
+    inputs.tickets,
+  );
+  assert.equal(perTicket, 0.74);
+  assert.equal(formatCostPerTicket(perTicket), "$0.74");
+
+  const share = computeVariableUsageShare(result.gorgias);
+  assert.equal(share, 0.919);
+  assert.equal(formatVariableUsageShare(share), "91.9%");
+});
+
+test("unit economics: zero/invalid tickets return null, never NaN or Infinity", () => {
+  assert.equal(computeEffectiveCostPerTicket(740, 0), null);
+  assert.equal(computeEffectiveCostPerTicket(740, -10), null);
+  assert.equal(computeEffectiveCostPerTicket(Number.NaN, 1000), null);
+  assert.equal(
+    computeEffectiveCostPerTicket(740, Number.POSITIVE_INFINITY),
+    null,
+  );
+  assert.equal(formatCostPerTicket(null), "—");
+
+  const zero = computeScenario(
+    { ...getDefaultInputs(), tickets: 0 },
+    getDefaultAssumptions(),
+    "monthly",
+  );
+  const zeroPerTicket = computeEffectiveCostPerTicket(zero.gorgias.monthly, 0);
+  assert.equal(zeroPerTicket, null);
+  assert.equal(formatCostPerTicket(zeroPerTicket), "—");
+  assert.equal(Number.isNaN(zeroPerTicket), false);
+
+  // A zero bill cannot produce a share.
+  assert.equal(computeVariableUsageShare({ ...zero.gorgias, monthly: 0 }), null);
+  assert.equal(formatVariableUsageShare(null), "—");
+});
+
+test("unit economics: 3-decimal precision preserves $0.115 for Smartsupp", () => {
+  const result = computeScenario(
+    getDefaultInputs(),
+    getDefaultAssumptions(),
+    "monthly",
+  );
+  const smartsupp = result.comparisons.find((card) => card.key === "smartsupp");
+  assert.equal(smartsupp.monthly, 115);
+  const perTicket = computeEffectiveCostPerTicket(smartsupp.monthly, 1000);
+  assert.equal(perTicket, 0.115);
+  assert.equal(formatCostPerTicket(perTicket), "$0.115");
+});
+
+test("unit economics helpers are independent of computeScenario output shape", () => {
+  // The existing strict shape assertions must still hold.
+  const result = computeScenario(
+    getDefaultInputs(),
+    getDefaultAssumptions(),
+    "monthly",
+  );
+  assert.deepEqual(Object.keys(result).sort(), [
+    "aiResolutions",
+    "annual",
+    "comparisons",
+    "gorgias",
+    "humanTickets",
+  ]);
+  assert.equal(result.gorgias.costPerTicket, undefined);
+  assert.equal(result.gorgias.variableUsageShare, undefined);
+});
+
+test("comparison brief appends per-ticket cost to the baseline and all vendors", () => {
+  const brief = buildComparisonBrief({
+    inputs: getDefaultInputs(),
+    assumptions: getDefaultAssumptions(),
+    catalog: pricingCatalog,
+  });
+
+  assert.match(brief, /\$0\.74\/ticket/);
+  assert.match(brief, /\$0\.66\/ticket/);
+  assert.match(brief, /\$0\.115\/ticket/);
+  assert.match(brief, /\$0\.118\/ticket/);
+  assert.match(brief, /\$0\.3\/ticket|\$0\.30\/ticket/);
+
+  const zeroBrief = buildComparisonBrief({
+    inputs: { ...getDefaultInputs(), tickets: 0 },
+    assumptions: getDefaultAssumptions(),
+    catalog: pricingCatalog,
+  });
+  assert.ok(zeroBrief.includes("—/ticket"));
+  assert.equal(zeroBrief.includes("NaN"), false);
+  assert.equal(zeroBrief.includes("Infinity"), false);
 });

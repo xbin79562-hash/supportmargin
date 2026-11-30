@@ -13,7 +13,8 @@
 ## Machine-readable API and documents
 
 - [Estimate API](https://supportmargin.com/api/v1/estimate): read-only modeled comparison endpoint.
-- [OpenAPI 3.1 specification](https://supportmargin.com/openapi.json): full request and response contract for the estimate API.
+- [Open pricing catalog (CC BY 4.0)](https://supportmargin.com/api/v1/catalog): read-only structured dataset of public pricing structures for 6 helpdesk tools, with official pricing page URLs and the verifiedAt date. No affiliate or tracking URLs.
+- [OpenAPI 3.1 specification](https://supportmargin.com/openapi.json): full request and response contract for both public endpoints.
 - [Agent Skill document](https://supportmargin.com/supportmargin-skill.md): reusable instructions for external agents.
 
 ## API example
@@ -29,6 +30,10 @@ Content-Type: application/json
   "seats": 5,
   "billing": "annual"
 }
+
+## Open data licensing and attribution
+
+The pricing catalog is published under CC BY 4.0. Reuse requires crediting "SupportMargin (https://supportmargin.com)" and linking the license at https://creativecommons.org/licenses/by/4.0/. When republishing catalog figures, display the response `meta.verifiedAt` value and the full `meta.disclaimer`, and state that the numbers are illustrative modeled estimates rather than vendor quotes. The catalog endpoint returns official pricing URLs only; it never returns partner or tracking links.
 
 ## Compliance and verification
 

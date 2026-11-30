@@ -5,7 +5,9 @@ import JsonLd from "@/components/json-ld";
 import pricingCatalog from "@/data/pricing-catalog.json";
 import { getAllPosts } from "@/lib/blog";
 import {
+  computeEffectiveCostPerTicket,
   computeScenario,
+  formatCostPerTicket,
   getDefaultAssumptions,
   getDefaultInputs,
   PRICING_LABEL,
@@ -65,7 +67,7 @@ export default function GorgiasCostCalculatorPage() {
 
   const answerCapsule = `At ${inputs.tickets.toLocaleString("en-US")} monthly tickets, ${inputs.aiRate}% AI resolution, ${inputs.seats} seats and monthly billing, our modeled Gorgias-style baseline is ${usd.format(monthlyScenario.gorgias.monthly)}, versus Smartsupp ${usd.format(comparisonMonthly(monthlyScenario, "smartsupp"))}, Text ${usd.format(comparisonMonthly(monthlyScenario, "text"))}, HelpDesk ${usd.format(comparisonMonthly(monthlyScenario, "helpdesk"))}, LiveChat ${usd.format(comparisonMonthly(monthlyScenario, "livechat"))} and Zipchat AI ${usd.format(comparisonMonthly(monthlyScenario, "zipchat"))}. Figures are illustrative modeled estimates verified ${catalog.verifiedAt}; verify live pricing on vendor sites.`;
 
-  const benchmarkVolumes = [500, 1000, 3000];
+  const benchmarkVolumes = [500, 1000, 2000, 5000];
   const benchmarkRows = benchmarkVolumes.map((tickets) => ({
     tickets,
     scenario: computeScenario(
@@ -260,11 +262,13 @@ export default function GorgiasCostCalculatorPage() {
         </div>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
           {PRICING_LABEL}. Snapshot assumes {inputs.aiRate}% AI resolution,{" "}
-          {inputs.seats} seats and monthly billing across three common
-          e-commerce ticket volumes.
+          {inputs.seats} seats and monthly billing across four common
+          e-commerce ticket volumes. The final column is the all-in cost per
+          ticket at the {inputs.tickets.toLocaleString("en-US")}-ticket default
+          scenario.
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <table className="w-full min-w-[60rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Product</th>
@@ -274,6 +278,12 @@ export default function GorgiasCostCalculatorPage() {
                     {tickets.toLocaleString("en-US")} tickets
                   </th>
                 ))}
+                <th className="py-3 pr-6 text-right font-medium">
+                  Effective / ticket
+                  <span className="mt-1 block font-sans text-[11px] normal-case tracking-normal text-muted">
+                    at {inputs.tickets.toLocaleString("en-US")} tickets
+                  </span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -291,6 +301,14 @@ export default function GorgiasCostCalculatorPage() {
                       {usd.format(benchmarkMonthly(row.scenario, product.key))}
                     </td>
                   ))}
+                  <td className="py-4 pr-6 text-right font-mono">
+                    {formatCostPerTicket(
+                      computeEffectiveCostPerTicket(
+                        benchmarkMonthly(monthlyScenario, product.key),
+                        inputs.tickets,
+                      ),
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
