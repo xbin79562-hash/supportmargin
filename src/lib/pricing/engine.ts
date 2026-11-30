@@ -680,3 +680,62 @@ export function computeScenario(
     comparisons,
   };
 }
+
+/* ------------------------------------------------------------------ *
+ * Unit economics — independent pure helpers.
+ * These deliberately live OUTSIDE computeScenario so the existing
+ * ScenarioResult / ComparisonResult shapes stay byte-for-byte stable.
+ * ------------------------------------------------------------------ */
+
+/**
+ * Effective all-in cost per ticket. Returns null when there is no billable
+ * volume (or non-finite input), so callers never have to format NaN/Infinity.
+ * Kept at 3 decimal places: $115 / 1,000 tickets is $0.115, and rounding it
+ * to $0.12 would hide a real difference between seat-based alternatives.
+ */
+export function computeEffectiveCostPerTicket(
+  monthlyCost: number,
+  tickets: number,
+): number | null {
+  if (!Number.isFinite(monthlyCost) || !Number.isFinite(tickets)) return null;
+  if (tickets <= 0) return null;
+  const value = monthlyCost / tickets;
+  if (!Number.isFinite(value)) return null;
+  return Math.round(value * 1000) / 1000;
+}
+
+/**
+ * Share of the Gorgias modeled bill driven by variable usage, i.e.
+ * (ticket overage + AI resolution charges) / effective monthly total.
+ * Returns a 0-1 ratio (0.919 = 91.9%) or null when there is no bill.
+ */
+export function computeVariableUsageShare(
+  gorgiasResult: GorgiasResult,
+): number | null {
+  const total = gorgiasResult?.monthly;
+  if (!Number.isFinite(total) || total <= 0) return null;
+  const variable = gorgiasResult.ticketOverage + gorgiasResult.aiCharges;
+  if (!Number.isFinite(variable)) return null;
+  return Math.round((variable / total) * 1000) / 1000;
+}
+
+const perTicketMoney = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: pricingCatalog.currency,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 3,
+});
+const usagePercent = new Intl.NumberFormat("en-US", {
+  style: "percent",
+  maximumFractionDigits: 1,
+});
+
+/** Display formatter: keeps 2-3 decimals and shows an em dash for null. */
+export function formatCostPerTicket(value: number | null): string {
+  return value === null ? "—" : perTicketMoney.format(value);
+}
+
+/** Display formatter for a 0-1 variable usage share. */
+export function formatVariableUsageShare(value: number | null): string {
+  return value === null ? "—" : usagePercent.format(value);
+}
