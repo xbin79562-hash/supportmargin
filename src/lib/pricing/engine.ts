@@ -2,6 +2,51 @@ import catalogJson from "../../data/pricing-catalog.json" with { type: "json" };
 
 export type BillingCycle = "monthly" | "annual";
 
+/**
+ * How a product's published billing treats AI automation. Display metadata
+ * only; it never changes any calculation.
+ * - "includes-ai": some AI allowance is bundled or purchasable in the model.
+ * - "human-only": human seats only, AI automation is not part of the model.
+ * - "ai-only": an AI reply layer, no human seat component.
+ */
+export type AiCoverage = "includes-ai" | "human-only" | "ai-only";
+
+export const AI_COVERAGE_VALUES: readonly AiCoverage[] = [
+  "includes-ai",
+  "human-only",
+  "ai-only",
+];
+
+export function isAiCoverage(value: unknown): value is AiCoverage {
+  return (
+    typeof value === "string" &&
+    (AI_COVERAGE_VALUES as readonly string[]).includes(value)
+  );
+}
+
+/** Optional display metadata shared by every product record. */
+export type ProductDisplayMeta = {
+  aiCoverage?: AiCoverage;
+  bestFor?: string;
+  tradeoffNote?: string;
+};
+
+export type ProductKey = keyof PricingCatalog["products"];
+
+/** Returns only the display metadata of a product, with absent fields omitted. */
+export function getProductDisplayMeta(key: ProductKey): ProductDisplayMeta {
+  const product = pricingCatalog.products[key] as ProductDisplayMeta;
+  const meta: ProductDisplayMeta = {};
+  if (isAiCoverage(product.aiCoverage)) meta.aiCoverage = product.aiCoverage;
+  if (typeof product.bestFor === "string" && product.bestFor.trim()) {
+    meta.bestFor = product.bestFor;
+  }
+  if (typeof product.tradeoffNote === "string" && product.tradeoffNote.trim()) {
+    meta.tradeoffNote = product.tradeoffNote;
+  }
+  return meta;
+}
+
 export type ScenarioInputs = {
   tickets: number;
   aiRate: number;
@@ -71,7 +116,7 @@ export type ScenarioResult = {
   comparisons: ComparisonResult[];
 };
 
-export type ProductMeta = {
+export type ProductMeta = ProductDisplayMeta & {
   id: string;
   name: string;
   billingModel: string;

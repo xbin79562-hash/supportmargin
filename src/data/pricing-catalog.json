@@ -64,6 +64,9 @@
       "pricingUrl": "https://www.gorgias.com/pricing",
       "affiliateKey": null,
       "notes": "Helpdesk tiers include seats; AI Agent resolutions are modeled as an additional per-resolution charge. No separate Gorgias seat fee is added.",
+      "aiCoverage": "includes-ai",
+      "bestFor": "Shopify and DTC teams that want refunds, order edits and AI resolution inside one helpdesk.",
+      "tradeoffNote": "Deepest Shopify sidebar order integration, but ticket overages and per-resolution AI charges scale with peak volume.",
       "tiers": [
         {
           "id": "starter",
@@ -108,6 +111,9 @@
       "pricingUrl": "https://www.smartsupp.com/pricing/",
       "affiliateKey": "smartsupp",
       "notes": "Tiered seat plan with unlimited human chats, plus optional Mira AI packs of 100 AI chats.",
+      "aiCoverage": "includes-ai",
+      "bestFor": "Small stores that want unlimited human chats on a fixed seat plan with optional AI packs.",
+      "tradeoffNote": "Fixed seat plans keep peak-season bills predictable, but Shopify sidebar order actions are shallower than Gorgias.",
       "seatPlans": {
         "solo": {
           "label": "Solo",
@@ -144,6 +150,9 @@
       "pricingUrl": "https://www.text.com/pricing/",
       "affiliateKey": "text",
       "notes": "Per-seat pricing with unlimited tickets and AI resolution packs. The model auto-selects the cheaper of Essential or Growth.",
+      "aiCoverage": "includes-ai",
+      "bestFor": "Teams that want unlimited tickets per seat and buy AI resolution packs only as automation grows.",
+      "tradeoffNote": "Per-seat pricing caps the platform bill, but Shopify sidebar refund and order-edit workflows are less deep than Gorgias.",
       "plans": {
         "essential": {
           "label": "Essential",
@@ -171,6 +180,9 @@
       "pricingUrl": "https://www.helpdesk.com/pricing/",
       "affiliateKey": "helpdesk",
       "notes": "HelpDesk shares Text's unified pricing; it reuses the text product record in this catalog.",
+      "aiCoverage": "includes-ai",
+      "bestFor": "Lean teams that want a simple shared inbox at Text's unified per-seat pricing with AI packs.",
+      "tradeoffNote": "Predictable per-seat cost with bundled AI packs, but less Shopify sidebar one-click refund depth than Gorgias.",
       "reusesPricingFrom": "text"
     },
     "livechat": {
@@ -180,6 +192,9 @@
       "pricingUrl": "https://www.livechat.com/pricing/",
       "affiliateKey": "livechat",
       "notes": "Human chat seats only; AI automation is not bundled and any AI add-on is billed separately.",
+      "aiCoverage": "human-only",
+      "bestFor": "Teams with stable headcount that handle every conversation with human agents on capped per-seat pricing.",
+      "tradeoffNote": "Fixed per-seat bills, but AI automation is not bundled; at high ticket volume, check human agent capacity.",
       "plans": {
         "starter": {
           "label": "Starter",
@@ -202,6 +217,9 @@
       "pricingUrl": "https://zipchat.ai/pricing",
       "affiliateKey": "zipchat",
       "notes": "Tiered AI reply pricing. The model assumes roughly 2.5 AI replies per AI-resolved conversation; the assumption is editable in the calculator.",
+      "aiCoverage": "ai-only",
+      "bestFor": "Stores that want an AI reply layer to deflect repetitive pre-sale questions before they reach agents.",
+      "tradeoffNote": "Reply tiers cap AI spend predictably, but it replaces neither human agents nor Gorgias's Shopify order integration.",
       "replyTiers": [
         {
           "label": "Starter",

@@ -6,8 +6,17 @@ import {
   getDefaultAssumptions,
   getDefaultInputs,
   getEligibleGorgiasTiers,
+  getProductDisplayMeta,
+  isAiCoverage,
   normalizeInputs,
+  pricingCatalog,
 } from "../src/lib/pricing/engine.ts";
+import {
+  AI_COVERAGE_LABELS,
+  buildComparisonBrief,
+  CALCULATOR_SOURCE_URL,
+  NOT_LIKE_FOR_LIKE_NOTE,
+} from "../src/lib/pricing/comparison-brief.ts";
 
 function comparisonMap(result) {
   return Object.fromEntries(
@@ -172,4 +181,110 @@ test("extreme boundary values stay finite and normalized", () => {
     }),
     { tickets: 0, aiRate: 100, seats: 1, billing: "monthly" },
   );
+});
+
+const EXPECTED_AI_COVERAGE = {
+  gorgias: "includes-ai",
+  smartsupp: "includes-ai",
+  text: "includes-ai",
+  helpdesk: "includes-ai",
+  livechat: "human-only",
+  zipchat: "ai-only",
+};
+
+function wordCount(text) {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+test("all 6 products carry display metadata with the expected AI coverage", () => {
+  const products = pricingCatalog.products;
+  assert.deepEqual(Object.keys(products).sort(), Object.keys(EXPECTED_AI_COVERAGE).sort());
+
+  for (const [key, coverage] of Object.entries(EXPECTED_AI_COVERAGE)) {
+    const product = products[key];
+    assert.equal(product.aiCoverage, coverage, `${key}.aiCoverage`);
+    assert.ok(isAiCoverage(product.aiCoverage), `${key}.aiCoverage must be a known value`);
+    assert.ok(AI_COVERAGE_LABELS[product.aiCoverage], `${key} badge label must exist`);
+
+    // bestFor: 12-18 words, tradeoffNote: 14-22 words (single sentence each).
+    const bestForWords = wordCount(product.bestFor);
+    assert.ok(
+      bestForWords >= 12 && bestForWords <= 18,
+      `${key}.bestFor has ${bestForWords} words (expected 12-18)`,
+    );
+    const tradeoffWords = wordCount(product.tradeoffNote);
+    assert.ok(
+      tradeoffWords >= 14 && tradeoffWords <= 22,
+      `${key}.tradeoffNote has ${tradeoffWords} words (expected 14-22)`,
+    );
+  }
+
+  assert.equal(products.livechat.aiCoverage, "human-only");
+  assert.match(products.livechat.tradeoffNote, /AI automation is not bundled/i);
+  assert.match(products.livechat.tradeoffNote, /capacity/i);
+});
+
+test("display metadata never leaks into calculator or API output", () => {
+  const result = computeScenario(getDefaultInputs(), getDefaultAssumptions(), "monthly");
+  for (const card of result.comparisons) {
+    assert.equal(card.aiCoverage, undefined);
+    assert.equal(card.bestFor, undefined);
+    assert.equal(card.tradeoffNote, undefined);
+    assert.deepEqual(Object.keys(card).sort(), [
+      "annual",
+      "category",
+      "detail",
+      "key",
+      "label",
+      "monthly",
+    ]);
+  }
+  assert.deepEqual(Object.keys(result).sort(), [
+    "aiResolutions",
+    "annual",
+    "comparisons",
+    "gorgias",
+    "humanTickets",
+  ]);
+
+  const livechatMeta = getProductDisplayMeta("livechat");
+  assert.equal(livechatMeta.aiCoverage, "human-only");
+  assert.equal(livechatMeta.bestFor, pricingCatalog.products.livechat.bestFor);
+  assert.equal(livechatMeta.tradeoffNote, pricingCatalog.products.livechat.tradeoffNote);
+});
+
+test("comparison brief contains inputs, all vendors, coverage notes and sourcing", () => {
+  const brief = buildComparisonBrief({
+    inputs: getDefaultInputs(),
+    assumptions: getDefaultAssumptions(),
+    catalog: pricingCatalog,
+  });
+
+  assert.match(brief, /Tickets \/ month: 1,000/);
+  assert.match(brief, /AI resolution rate: 40%/);
+  assert.match(brief, /Seats: 2/);
+  assert.match(brief, /Billing cycle selected: monthly/);
+  assert.match(brief, /Monthly plan: \$740 \/ mo . Basic tier/);
+  assert.match(brief, /Annual plan: \$660 \/ mo . Pro tier/);
+
+  for (const [key, coverage] of Object.entries(EXPECTED_AI_COVERAGE)) {
+    if (key === "gorgias") continue;
+    const line = brief.split("\n").find((row) => row.startsWith(`- `) && row.includes(`[${AI_COVERAGE_LABELS[coverage]}]`) && row.toLowerCase().includes(key === "zipchat" ? "zipchat" : key));
+    assert.ok(line, `brief is missing the ${key} line`);
+    assert.ok(line.includes("/ mo monthly plan") && line.includes("/ mo annual plan"));
+  }
+
+  const livechatLine = brief.split("\n").find((row) => row.startsWith("- LiveChat"));
+  assert.ok(livechatLine.includes(NOT_LIKE_FOR_LIKE_NOTE));
+  assert.equal(
+    brief.split(NOT_LIKE_FOR_LIKE_NOTE).length - 1,
+    1,
+    "only the human-only tool carries the not-like-for-like note",
+  );
+
+  assert.ok(brief.includes(`Pricing verified: ${pricingCatalog.verifiedAt}`));
+  assert.ok(brief.includes(pricingCatalog.pricingLabel));
+  assert.match(brief, /Illustrative modeled estimates/);
+  assert.ok(brief.includes(CALCULATOR_SOURCE_URL));
+  assert.doesNotMatch(brief, /guaranteed savings/i);
 });

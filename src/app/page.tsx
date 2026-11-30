@@ -8,6 +8,25 @@ import {
   type AffiliateKey,
 } from "@/config/affiliates";
 import { getAllPosts } from "@/lib/blog";
+import pricingCatalog from "@/data/pricing-catalog.json";
+import {
+  computeScenario,
+  getDefaultAssumptions,
+  getDefaultInputs,
+  type PricingCatalog,
+} from "@/lib/pricing/engine";
+
+const catalog = pricingCatalog as unknown as PricingCatalog;
+const heroMoney = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: catalog.currency,
+  maximumFractionDigits: 0,
+});
+const heroCount = new Intl.NumberFormat("en-US");
+
+function money(value: number) {
+  return heroMoney.format(value);
+}
 
 export const metadata: Metadata = {
   title: "Independent e-commerce support research",
@@ -81,7 +100,12 @@ const frameworkRows = [
   },
 ];
 
-const directory: { key: AffiliateKey; category: string; note: string }[] = [
+const directory: {
+  key: AffiliateKey;
+  category: string;
+  note: string;
+  tag?: string;
+}[] = [
   {
     key: "livechat",
     category: "Live chat",
@@ -91,6 +115,7 @@ const directory: { key: AffiliateKey; category: string; note: string }[] = [
     key: "chatbot",
     category: "Automated messaging",
     note: "Vendor page and product information.",
+    tag: "Directory only — not yet modeled in calculator",
   },
   {
     key: "helpdesk",
@@ -169,48 +194,108 @@ function VendorLink({
 export default function Home() {
   const firstPost = getAllPosts()[0];
 
+  // Default-scenario snapshot, computed at render time from the pricing engine.
+  // No price is hard-coded on this page.
+  const snapshotInputs = getDefaultInputs();
+  const snapshot = computeScenario(
+    snapshotInputs,
+    getDefaultAssumptions(),
+    snapshotInputs.billing,
+  );
+  const alternativeMonthly = snapshot.comparisons.map((card) => card.monthly);
+  const alternativeMin = Math.min(...alternativeMonthly);
+  const alternativeMax = Math.max(...alternativeMonthly);
+
   return (
     <>
-      <section className="border-b border-line py-16 sm:py-24">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_13rem]">
+      <section className="border-b border-line py-16 sm:py-20">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
-              Independent research notes
+              Independent cost research
             </p>
             <h1 className="mt-6 max-w-3xl font-serif text-4xl leading-[1.08] tracking-tight sm:text-6xl">
-              E-commerce support costs, examined in the open.
+              See when helpdesk ticket overages and AI fees stack up
             </h1>
             <p className="mt-7 max-w-2xl text-lg leading-8 text-muted">
-              SupportMargin documents how online retailers organize support
-              work, choose tools, and describe their costs. This site is a
-              working editorial draft: conclusions are published only after
-              review.
+              Independent cost modeling for Shopify and DTC e-commerce support
+              teams, built on public vendor pricing verified{" "}
+              {catalog.verifiedAt}.
             </p>
-            <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-3 text-xs uppercase tracking-[0.14em] text-muted">
-              <span>Working draft</span>
-              <span aria-hidden="true">·</span>
+
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link
+                href="/gorgias-cost-calculator"
+                className="inline-flex min-h-11 items-center justify-center bg-ink px-6 py-3 text-xs font-medium uppercase tracking-[0.12em] text-paper transition-colors hover:bg-accent"
+              >
+                Open interactive cost calculator
+              </Link>
+              <Link
+                href="/blog/001-gorgias-double-billing"
+                className="inline-flex min-h-11 items-center justify-center border border-line px-6 py-3 text-xs font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink"
+              >
+                Read the double-billing breakdown
+              </Link>
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs uppercase tracking-[0.14em] text-muted">
               <span>Tool-stack notes</span>
               <span aria-hidden="true">·</span>
               <span>Helpdesk benchmarks</span>
+              <span aria-hidden="true">·</span>
+              <span>Method in the open</span>
             </div>
           </div>
 
           <aside className="lg:sticky lg:top-8 lg:self-start">
-            <p className="text-xs uppercase tracking-[0.16em] text-muted">
-              On this page
-            </p>
-            <nav aria-label="Sections" className="mt-4 flex flex-col gap-2.5">
-              {pageSections.map((section) => (
-                <Link
-                  key={section.id}
-                  href={`#${section.id}`}
-                  className="text-sm text-muted hover:text-accent"
-                >
-                  <span className="mr-2 font-mono text-xs">{section.number}</span>
-                  {section.label}
-                </Link>
-              ))}
-            </nav>
+            <div className="border border-line bg-highlight/40 p-5">
+              <p className="text-xs uppercase tracking-[0.16em] text-muted">
+                Default scenario snapshot
+              </p>
+              <p className="mt-2 font-mono text-xs text-muted">
+                {heroCount.format(snapshotInputs.tickets)} tickets ·{" "}
+                {snapshotInputs.aiRate}% AI · {snapshotInputs.seats} seats ·{" "}
+                {snapshotInputs.billing}
+              </p>
+              <dl className="mt-4 space-y-2 text-sm">
+                <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
+                  <dt className="text-muted">Gorgias modeled baseline</dt>
+                  <dd className="font-serif text-2xl">
+                    {money(snapshot.gorgias.monthly)}
+                    <span className="ml-1 font-sans text-xs text-muted">/mo</span>
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
+                  <dt className="text-muted">Seat / usage alternatives</dt>
+                  <dd className="font-mono">
+                    {money(alternativeMin)}–{money(alternativeMax)}
+                    <span className="ml-1 text-xs text-muted">/mo</span>
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-3 text-xs leading-5 text-muted">
+                Illustrative modeled estimates from public pricing, not vendor
+                quotes. Verify live pricing on vendor sites.
+              </p>
+            </div>
+
+            <div className="mt-8">
+              <p className="text-xs uppercase tracking-[0.16em] text-muted">
+                On this page
+              </p>
+              <nav aria-label="Sections" className="mt-4 flex flex-col gap-2.5">
+                {pageSections.map((section) => (
+                  <Link
+                    key={section.id}
+                    href={`#${section.id}`}
+                    className="text-sm text-muted hover:text-accent"
+                  >
+                    <span className="mr-2 font-mono text-xs">{section.number}</span>
+                    {section.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
             <div className="mt-8 border-t border-line pt-5 text-xs leading-5 text-muted">
               <p>
                 Corrections and source tips are welcome through the{" "}
@@ -218,17 +303,6 @@ export default function Home() {
                   contact page
                 </Link>
                 .
-              </p>
-            </div>
-            <div className="mt-6 border-t border-line pt-5">
-              <Link
-                href="/gorgias-cost-calculator"
-                className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
-              >
-                Gorgias cost calculator →
-              </Link>
-              <p className="mt-1 text-xs leading-5 text-muted">
-                Model ticket overages and AI per-resolution charges.
               </p>
             </div>
             <div className="mt-6 border-t border-line pt-5">
@@ -328,6 +402,11 @@ export default function Home() {
               <div>
                 <h3 className="font-serif text-lg">
                   {affiliateLinks[entry.key].label}
+                  {entry.tag ? (
+                    <span className="ml-3 inline-flex items-center border border-line px-2 py-0.5 align-middle font-sans text-[11px] uppercase tracking-[0.1em] text-muted">
+                      {entry.tag}
+                    </span>
+                  ) : null}
                 </h3>
                 <p className="mt-1 text-sm leading-6 text-muted">
                   {entry.category} — {entry.note}
@@ -365,8 +444,15 @@ export default function Home() {
           </div>
         </div>
         <p className="mt-12 border-t border-line pt-6 text-xs leading-6 text-muted">
-          This site is in draft. No benchmark figures or cost estimates have
-          been published yet.
+          Figures on this page are illustrative modeled estimates from the{" "}
+          <Link
+            href="/gorgias-cost-calculator"
+            className="underline decoration-line underline-offset-4 hover:text-accent"
+          >
+            calculator
+          </Link>
+          , based on public vendor pricing. Verify live pricing before any
+          decision.
         </p>
       </section>
     </>
