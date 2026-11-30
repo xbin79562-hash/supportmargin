@@ -12,8 +12,10 @@
     "test:api": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/estimate-api.test.mjs",
     "test:content-guard": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/content-guard.test.mjs",
     "test:pricing-drift": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/pricing-drift.test.mjs",
-    "test": "npm run test:pricing && npm run test:blog && npm run test:api && npm run test:content-guard && npm run test:pricing-drift",
-    "check:pricing-drift": "node scripts/check-pricing-drift.mjs"
+    "test:reddit-radar": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/reddit-radar.test.mjs",
+    "test": "npm run test:pricing && npm run test:blog && npm run test:api && npm run test:content-guard && npm run test:pricing-drift && npm run test:reddit-radar",
+    "check:pricing-drift": "node scripts/check-pricing-drift.mjs",
+    "radar:reddit": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON scripts/reddit-radar.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

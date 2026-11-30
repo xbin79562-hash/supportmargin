@@ -1,0 +1,231 @@
+name: Reddit Pain Point Radar
+
+on:
+  # UTC 01:00 daily == 09:00 Beijing (UTC+8).
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "Lookback window in hours"
+        type: string
+        required: false
+        default: "24"
+      dry_run:
+        description: "Validate locally without Reddit requests (never creates an issue)"
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only repo access plus issue sync; no contents write and no posting to Reddit.
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  radar:
+    name: Daily support cost thread scan
+    runs-on: ubuntu-latest
+    env:
+      REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+      REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+      REDDIT_USER_AGENT: ${{ secrets.REDDIT_USER_AGENT }}
+      RADAR_HOURS: ${{ inputs.hours || '24' }}
+      RADAR_DRY_RUN: ${{ inputs.dry_run || 'false' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Reddit radar
+        shell: bash
+        run: |
+          mkdir -p tmp
+          args=(--hours "$RADAR_HOURS" \
+            --report-json tmp/reddit-radar-report.json \
+            --report-md tmp/reddit-radar-report.md)
+          if [ "$RADAR_DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          node scripts/reddit-radar.mjs "${args[@]}"
+
+      - name: Append Markdown report to job summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          if [ -f tmp/reddit-radar-report.md ]; then
+            cat tmp/reddit-radar-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No Reddit radar report was generated in this run." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reddit-radar-report
+          path: tmp/reddit-radar-report.*
+          retention-days: 14
+          if-no-files-found: warn
+
+      # Noise control: dry-runs and clean scans are silent. A successful scan
+      # opens at most one issue per UTC day; a total fetch failure reuses one
+      # long-lived warning issue instead of spamming a new one every morning.
+      - name: Sync radar issue
+        if: ${{ always() }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const jsonPath = 'tmp/reddit-radar-report.json';
+            const mdPath = 'tmp/reddit-radar-report.md';
+
+            if (!fs.existsSync(jsonPath)) {
+              core.warning('No JSON report found; skipping issue sync.');
+              return;
+            }
+
+            const report = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+            const markdown = fs.existsSync(mdPath)
+              ? fs.readFileSync(mdPath, 'utf8')
+              : '(Markdown report unavailable for this run.)';
+
+            const rawDry = context.payload.inputs?.dry_run;
+            const dryRun =
+              report.mode === 'dry-run' || rawDry === true || rawDry === 'true';
+            const matches = Array.isArray(report.matches) ? report.matches : [];
+            const errors = Array.isArray(report.errors) ? report.errors : [];
+
+            if (dryRun) {
+              core.info('Dry run: issue creation and comments are disabled.');
+              return;
+            }
+            if (matches.length === 0 && errors.length === 0) {
+              core.info(
+                `No new target threads today: matches=${matches.length}, errors=${errors.length}. No issue created.`
+              );
+              return;
+            }
+
+            const { owner, repo } = context.repo;
+            const label = 'reddit-radar';
+            const utcDate = new Date().toISOString().slice(0, 10);
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+            // Ensure the dedup label exists before searching/creating issues.
+            try {
+              await github.rest.issues.getLabel({ ...context.repo, name: label });
+            } catch (error) {
+              if (error.status === 404) {
+                await github.rest.issues.createLabel({
+                  ...context.repo,
+                  name: label,
+                  color: '0075ca',
+                  description: 'Automated daily Reddit support-cost thread scan',
+                });
+                core.info(`Created missing label ${label}.`);
+              } else {
+                throw error;
+              }
+            }
+
+            const candidates = await github.paginate(github.rest.issues.listForRepo, {
+              ...context.repo,
+              state: 'open',
+              labels: label,
+              per_page: 100,
+            });
+            const openIssues = candidates.filter((issue) => !issue.pull_request);
+
+            const onlyFailures = matches.length === 0 && errors.length > 0;
+
+            if (onlyFailures) {
+              const warningTitle = '[Reddit Radar] Fetch warning';
+              const warningPrefix = '[Reddit Radar] Fetch warning';
+              const body = [
+                `### Reddit fetch warning — ${utcDate} (UTC)`,
+                '',
+                `Workflow run: ${runUrl}`,
+                `Fetch channel: \`${report.channel ?? 'unknown'}\``,
+                `Errors: ${errors.length}`,
+                '',
+                'All candidate threads were missed because Reddit blocked or timed out the requests. No help threads were scanned today.',
+                '',
+                'Configure the repository secrets `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET` (and optionally `REDDIT_USER_AGENT`) to switch to the read-only OAuth channel, then re-run this workflow.',
+                '',
+                '<details><summary>Full report</summary>',
+                '',
+                markdown,
+                '',
+                '</details>',
+              ].join('\n');
+
+              const existing = openIssues.find((issue) =>
+                issue.title.includes(warningPrefix)
+              );
+              if (existing) {
+                await github.rest.issues.createComment({
+                  ...context.repo,
+                  issue_number: existing.number,
+                  body,
+                });
+                core.info(`Appended fetch warning to existing issue #${existing.number}.`);
+              } else {
+                const created = await github.rest.issues.create({
+                  ...context.repo,
+                  title: warningTitle,
+                  body,
+                  labels: [label],
+                });
+                core.info(`Created fetch warning issue #${created.data.number}.`);
+              }
+              return;
+            }
+
+            const title = `[Reddit Radar] ${utcDate} — ${matches.length} support cost threads`;
+            const body = [
+              `Found **${matches.length}** support-cost / helpdesk-selection thread(s) in the last ${report.hours ?? 24} hours.`,
+              '',
+              `Workflow run: ${runUrl}`,
+              `Fetch channel: \`${report.channel ?? 'unknown'}\``,
+              `Fetch errors: ${errors.length}`,
+              '',
+              'Drafts are for human review only. Read each OP before replying; never bulk-send.',
+              '',
+              markdown,
+            ].join('\n');
+
+            const todayPrefix = `[Reddit Radar] ${utcDate}`;
+            const existing = openIssues.find((issue) =>
+              issue.title.includes(todayPrefix)
+            );
+            if (existing) {
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number: existing.number,
+                body,
+              });
+              core.info(
+                `Reused today's issue #${existing.number} instead of opening a duplicate.`
+              );
+            } else {
+              const created = await github.rest.issues.create({
+                ...context.repo,
+                title,
+                body,
+                labels: [label],
+              });
+              core.info(`Created issue #${created.data.number}: ${title}`);
+            }
