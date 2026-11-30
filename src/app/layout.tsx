@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import JsonLd from "@/components/json-ld";
 import "./globals.css";
@@ -63,7 +64,9 @@ const navItems = [
   { href: "/contact", label: "Contact" },
 ];
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" className="h-full">
       <body className="min-h-full font-sans antialiased">
