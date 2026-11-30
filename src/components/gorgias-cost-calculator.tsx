@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import pricingCatalog from "@/data/pricing-catalog.json";
 import {
   AFFILIATE_FALLBACK_HREF,
@@ -8,22 +8,144 @@ import {
   getAffiliateUrl,
 } from "@/config/affiliates";
 import {
+  AI_COVERAGE_LABELS,
+  buildComparisonBrief,
+  NOT_LIKE_FOR_LIKE_NOTE,
+} from "@/lib/pricing/comparison-brief";
+import {
+  type AiCoverage,
   clamp,
   computeScenario,
   getDefaultAssumptions,
   getDefaultInputs,
   getGorgiasTiers,
+  getProductDisplayMeta,
+  isAiCoverage,
   type GorgiasTierId,
   type ModelAssumptions,
   type PricingCatalog,
+  type ProductDisplayMeta,
   type ScenarioInputs,
 } from "@/lib/pricing/engine";
 
 const CALCULATOR_SUB_ID = "gorgias_calc";
+const PRICING_ALERT_MAILTO =
+  "mailto:editor@supportmargin.com?subject=SupportMargin%20pricing%20alert%20request";
 const catalog = pricingCatalog as unknown as PricingCatalog;
 const PRICING_LABEL = catalog.pricingLabel;
 const MONTHS_PER_YEAR = catalog.monthsPerYear;
 const GORGIAS_TIERS = getGorgiasTiers();
+
+type StorePreset = {
+  id: string;
+  label: string;
+  inputs: Pick<ScenarioInputs, "tickets" | "aiRate" | "seats">;
+};
+
+const STORE_PRESETS: StorePreset[] = [
+  {
+    id: "early-store",
+    label: "Early store",
+    inputs: { tickets: 300, aiRate: 20, seats: 1 },
+  },
+  {
+    id: "growing-dtc",
+    label: "Growing DTC",
+    inputs: { tickets: 1_500, aiRate: 40, seats: 3 },
+  },
+  {
+    id: "peak-surge",
+    label: "Peak surge",
+    inputs: { tickets: 4_000, aiRate: 50, seats: 5 },
+  },
+];
+
+function presetMatches(
+  preset: StorePreset,
+  inputs: ScenarioInputs,
+): boolean {
+  return (
+    inputs.tickets === preset.inputs.tickets &&
+    inputs.aiRate === preset.inputs.aiRate &&
+    inputs.seats === preset.inputs.seats
+  );
+}
+
+function seatLabel(seats: number) {
+  return seats === 1 ? "seat" : "seats";
+}
+
+function CopyComparisonBriefButton({ text }: { text: string }) {
+  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timer.current !== null) window.clearTimeout(timer.current);
+    };
+  }, []);
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("copied");
+      if (timer.current !== null) window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setStatus("idle"), 2000);
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  const label =
+    status === "copied"
+      ? "Copied"
+      : status === "error"
+        ? "Copy failed"
+        : "Copy comparison brief";
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="inline-flex min-h-11 items-center border border-line px-4 py-2 text-xs uppercase tracking-[0.12em] text-muted hover:border-ink hover:text-ink"
+    >
+      <span aria-live="polite">{label}</span>
+    </button>
+  );
+}
+
+function CoverageBadge({ coverage }: { coverage: AiCoverage }) {
+  const caution = coverage === "human-only";
+  return (
+    <span
+      className={`inline-flex items-center border px-2 py-0.5 text-[11px] uppercase tracking-[0.1em] ${
+        caution ? "border-accent text-accent" : "border-line text-muted"
+      }`}
+    >
+      {AI_COVERAGE_LABELS[coverage]}
+    </span>
+  );
+}
+
+function ProductFitNotes({ meta }: { meta: ProductDisplayMeta }) {
+  if (!meta.bestFor && !meta.tradeoffNote) return null;
+  return (
+    <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-xs leading-5">
+      {meta.bestFor ? (
+        <div>
+          <dt className="uppercase tracking-[0.1em] text-muted">Best for</dt>
+          <dd className="mt-0.5 text-ink">{meta.bestFor}</dd>
+        </div>
+      ) : null}
+      {meta.tradeoffNote ? (
+        <div>
+          <dt className="uppercase tracking-[0.1em] text-muted">Trade-off</dt>
+          <dd className="mt-0.5 text-muted">{meta.tradeoffNote}</dd>
+        </div>
+      ) : null}
+    </dl>
+  );
+}
 
 const wholeMoney = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -160,6 +282,15 @@ export default function GorgiasCostCalculator() {
 
   const cycleLabel = inputs.billing === "annual" ? "annual" : "monthly";
 
+  const brief = useMemo(
+    () => buildComparisonBrief({ inputs, assumptions, catalog }),
+    [inputs, assumptions],
+  );
+
+  function applyPreset(preset: StorePreset) {
+    setInputs((current) => ({ ...current, ...preset.inputs }));
+  }
+
   return (
     <div>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
@@ -174,7 +305,50 @@ export default function GorgiasCostCalculator() {
             {PRICING_LABEL}. Outputs are scenario results, not vendor quotes.
           </p>
 
-          <div className="mt-7 space-y-8">
+          <div className="mt-7">
+            <p
+              id="store-presets-label"
+              className="text-xs uppercase tracking-[0.14em] text-muted"
+            >
+              Store presets
+            </p>
+            <div
+              role="group"
+              aria-labelledby="store-presets-label"
+              className="mt-3 grid grid-cols-3 gap-2"
+            >
+              {STORE_PRESETS.map((preset) => {
+                const active = presetMatches(preset, inputs);
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => applyPreset(preset)}
+                    className={`min-h-11 min-w-0 border px-2.5 py-2 text-left transition-colors ${
+                      active
+                        ? "border-ink bg-ink text-paper"
+                        : "border-line text-ink hover:border-ink"
+                    }`}
+                  >
+                    <span className="block text-xs font-medium">
+                      {preset.label}
+                    </span>
+                    <span
+                      className={`mt-0.5 block font-mono text-[11px] leading-4 ${
+                        active ? "text-paper/70" : "text-muted"
+                      }`}
+                    >
+                      {count(preset.inputs.tickets)} tk · {preset.inputs.aiRate}%
+                      AI · {preset.inputs.seats} {seatLabel(preset.inputs.seats)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-8 space-y-8">
             <RangeField
               id="tickets"
               label="Monthly ticket volume"
@@ -424,15 +598,16 @@ export default function GorgiasCostCalculator() {
         className="mt-16 border-t border-line pt-10"
         aria-labelledby="comparison"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
             id="comparison"
             className="font-serif text-2xl tracking-tight sm:text-3xl"
           >
             Side-by-side comparison
           </h2>
-          <p className="text-xs text-muted">{PRICING_LABEL}</p>
+          <CopyComparisonBriefButton text={brief} />
         </div>
+        <p className="mt-3 text-xs text-muted">{PRICING_LABEL}</p>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
           Each card uses its own published billing structure. Text and HelpDesk
           share unified Text pricing; LiveChat covers human chat seats only,
@@ -448,14 +623,22 @@ export default function GorgiasCostCalculator() {
               !affiliateLinks[card.key].href.trim() ||
               href === AFFILIATE_FALLBACK_HREF;
             const delta = (inputs.billing === "annual" ? card.annual : card.monthly) - currentMonthly;
+            const meta = getProductDisplayMeta(card.key);
 
             return (
               <article
                 key={card.key}
                 className="flex flex-col border border-line p-5"
               >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="font-serif text-lg">{card.label}</h3>
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                  <div>
+                    <h3 className="font-serif text-lg">{card.label}</h3>
+                    {isAiCoverage(meta.aiCoverage) ? (
+                      <div className="mt-2">
+                        <CoverageBadge coverage={meta.aiCoverage} />
+                      </div>
+                    ) : null}
+                  </div>
                   <span className="text-xs uppercase tracking-[0.12em] text-muted">
                     {card.category}
                   </span>
@@ -488,10 +671,17 @@ export default function GorgiasCostCalculator() {
                     </dd>
                   </div>
                 </dl>
+                {meta.aiCoverage === "human-only" ? (
+                  <p className="mt-2 text-xs leading-5 text-accent">
+                    {NOT_LIKE_FOR_LIKE_NOTE}
+                  </p>
+                ) : null}
 
                 <p className="mt-4 text-xs leading-6 text-muted">
                   {card.detail}
                 </p>
+
+                <ProductFitNotes meta={meta} />
 
                 <div className="mt-auto border-t border-line pt-5">
                   {pending ? (
@@ -518,6 +708,16 @@ export default function GorgiasCostCalculator() {
             );
           })}
         </div>
+
+        <p className="mt-10 border-t border-line pt-6 text-xs leading-5 text-muted">
+          Want an email if these 6 vendors change public pricing?{" "}
+          <a
+            href={PRICING_ALERT_MAILTO}
+            className="underline decoration-line underline-offset-4 hover:text-accent hover:decoration-accent"
+          >
+            Request alerts
+          </a>
+        </p>
       </section>
     </div>
   );
