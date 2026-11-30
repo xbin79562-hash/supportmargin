@@ -22,7 +22,15 @@ export type ParsedFrontmatter = {
 };
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
-export const BLOG_DIR = path.resolve(moduleDir, "../content/blog");
+// In a bundled server function (e.g. Netlify), import.meta.url points into
+// .next/server/..., so the old "../content/blog" resolution no longer exists.
+// outputFileTracingIncludes ships the Markdown under <cwd>/src/content/blog,
+// which is also the layout in local development. Fall back to the legacy
+// module-relative path only when that directory is absent.
+const cwdBlogDir = path.join(process.cwd(), "src", "content", "blog");
+export const BLOG_DIR = fs.existsSync(cwdBlogDir)
+  ? cwdBlogDir
+  : path.resolve(moduleDir, "../content/blog");
 
 function unquote(value: string) {
   const trimmed = value.trim();
