@@ -1,35 +1,9 @@
 {
-  "name": "supportmargin",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "test:pricing": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/pricing-engine.test.mjs",
-    "test:blog": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/blog.test.mjs",
-    "test:api": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/estimate-api.test.mjs",
-    "test:content-guard": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/content-guard.test.mjs",
-    "test:pricing-drift": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/pricing-drift.test.mjs",
-    "test:reddit-radar": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/reddit-radar.test.mjs",
-    "test": "npm run test:pricing && npm run test:blog && npm run test:api && npm run test:content-guard && npm run test:pricing-drift && npm run test:reddit-radar",
-    "check:pricing-drift": "node scripts/check-pricing-drift.mjs",
-    "radar:reddit": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON scripts/reddit-radar.mjs"
-  },
-  "dependencies": {
-    "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
-  }
+"dependencies": {"next": "16.4.6", "react": "19.3.0", "react-dom": "19.3.0"},
+"devDependencies": {"@tailwindcss/turbopack": "4.3.3", "@types/node": "^20", "@types/react": "^19", "@types/react-dom": "^19", "eslint": "^9", "eslint-config-next": "16.4.6", "tailwindcss": "4.3.3", "typescript": "^5"},
+"name": "supportmargin",
+"private": true,
+"retrieved_at": {"user_local": "2026-12-03T16:08:37.858+08:00", "user_timezone": "Asia/Shanghai", "utc": "2026-12-03T08:08:37.858Z"},
+"scripts": {"build": "next build", "check:pricing-drift": "node scripts/check-pricing-drift.mjs", "dev": "next dev", "lint": "eslint", "radar:reddit": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON scripts/reddit-radar.mjs", "start": "next start", "test": "npm run test:pricing && npm run test:blog && npm run test:api && npm run test:content-guard && npm run test:pricing-drift && npm run test:reddit-radar && npm run test:roi", "test:api": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/estimate-api.test.mjs", "test:blog": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/blog.test.mjs", "test:content-guard": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/content-guard.test.mjs", "test:pricing": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/pricing-engine.test.mjs", "test:pricing-drift": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/pricing-drift.test.mjs", "test:reddit-radar": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/reddit-radar.test.mjs", "test:roi": "node --experimental-strip-types --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --test tests/roi-calculator.test.mjs"},
+"version": "0.1.0"
 }

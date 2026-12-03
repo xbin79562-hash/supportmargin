@@ -38,6 +38,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/livechat-vs-smartsupp",
     "/livechat-vs-helpdesk",
     "/livechat-vs-zipchat",
+    "/best-helpdesk-for-shopify",
+    "/ai-support-roi-calculator",
     "/blog",
     "/about",
     "/affiliate-disclosure",
