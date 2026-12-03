@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AffiliateNotice from "@/components/affiliate-notice";
+import VendorCta from "@/components/vendor-cta";
 import JsonLd from "@/components/json-ld";
 import {
-  AFFILIATE_FALLBACK_HREF,
-  affiliateLinks,
   getAffiliateUrl,
   type AffiliateKey,
 } from "@/config/affiliates";
@@ -60,37 +59,6 @@ const teamSizes: Array<{ label: string; tickets: number; seats: number }> = [
   { label: "Growing team", tickets: 3000, seats: 5 },
 ];
 
-function VendorCta({ affiliateKey }: { affiliateKey: AffiliateKey }) {
-  const href = getAffiliateUrl(affiliateKey, PAGE_SUB_ID);
-  const pending =
-    !affiliateLinks[affiliateKey].href.trim() ||
-    href === AFFILIATE_FALLBACK_HREF;
-
-  if (pending) {
-    return (
-      <button
-        type="button"
-        disabled
-        className="inline-flex cursor-not-allowed items-center justify-center border border-line px-4 py-2 text-xs uppercase tracking-[0.12em] text-muted"
-      >
-        No active partner link
-      </button>
-    );
-  }
-
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="sponsored nofollow noopener"
-      className="inline-flex items-center gap-1.5 border border-accent px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] text-accent hover:bg-highlight"
-    >
-      Review on vendor site
-      <span aria-hidden="true">↗</span>
-    </a>
-  );
-}
-
 function deltaLabel(delta: number) {
   if (delta === 0) return "Same";
   return `${delta > 0 ? "+" : "−"}${usd.format(Math.abs(delta))}`;
@@ -106,6 +74,8 @@ export default function GorgiasAlternativesPage() {
   const alternativeMin = Math.min(...alternativeValues);
   const alternativeMax = Math.max(...alternativeValues);
   const cheapest = comparisons.find((card) => card.monthly === alternativeMin);
+  const zipchatCard = comparisons.find((card) => card.key === "zipchat");
+  const livechatCard = comparisons.find((card) => card.key === "livechat");
 
   const sizeRows = teamSizes.map((size) => {
     const scenarioInputs: ScenarioInputs = {
@@ -235,6 +205,68 @@ export default function GorgiasAlternativesPage() {
           {answerCapsule}
         </p>
         <p className="mt-3 text-xs leading-5 text-muted">{PRICING_LABEL}.</p>
+
+        <div className="card mt-8 border-accent/50 bg-accent-soft/40 p-6">
+          <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-accent">
+            Our pick, by situation
+          </h3>
+          <ul className="mt-4 space-y-4 text-sm leading-7">
+            <li>
+              <span className="font-medium">
+                Mostly repetitive pre-sale questions?
+              </span>{" "}
+              An AI reply layer — Zipchat AI models at{" "}
+              {usd.format(zipchatCard?.monthly ?? 0)}/mo on this scenario —
+              deflects them before they reach agents. It does not replace
+              your helpdesk, and it has no partner link here, so start with
+              the{" "}
+              <Link
+                href="/zipchat-pricing"
+                className="text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
+              >
+                Zipchat pricing breakdown
+              </Link>
+              .
+            </li>
+            <li>
+              <span className="font-medium">
+                Need a full inbox under $100/mo?
+              </span>{" "}
+              LiveChat Essential models at{" "}
+              {usd.format(livechatCard?.monthly ?? 0)}/mo here, with AI agents
+              included in the per-seat rate.{" "}
+              {livechatCard ? (
+                <span className="mt-3 block">
+                  <VendorCta
+                    affiliateKey="livechat"
+                    subId={PAGE_SUB_ID}
+                    modeledMonthly={livechatCard.monthly}
+                  />
+                </span>
+              ) : null}
+            </li>
+            <li>
+              <span className="font-medium">
+                Live in the Shopify sidebar all day?
+              </span>{" "}
+              The Gorgias premium may be worth paying: its sidebar order
+              actions are the deepest in this catalog, and the modeled gap
+              has to cover rebuilding that workflow elsewhere. See the{" "}
+              <Link
+                href="/gorgias-pricing"
+                className="text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
+              >
+                Gorgias pricing breakdown
+              </Link>{" "}
+              before you decide.
+            </li>
+          </ul>
+          <p className="mt-5 border-t border-line pt-4 text-xs leading-5 text-muted">
+            Picks follow the catalog positions and modeled totals on this
+            page; commissions do not change them. Figures verified{" "}
+            {catalog.verifiedAt} — verify live pricing on vendor sites.
+          </p>
+        </div>
       </section>
 
       <section
@@ -309,7 +341,7 @@ export default function GorgiasAlternativesPage() {
           The five alternatives, card by card
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. Scenario: {inputs.tickets.toLocaleString("en-US")}{" "}
+          Scenario: {inputs.tickets.toLocaleString("en-US")}{" "}
           tickets, {inputs.aiRate}% AI resolution, {inputs.seats} seats.
           Deltas compare each card with the {usd.format(gorgiasMonthly)}{" "}
           Gorgias-style baseline on monthly billing; a negative delta is a
@@ -323,7 +355,7 @@ export default function GorgiasAlternativesPage() {
             return (
               <article
                 key={card.key}
-                className="flex flex-col border border-line p-5"
+                className="card flex flex-col p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                   <h3 className="font-serif text-lg">{card.label}</h3>
@@ -376,7 +408,11 @@ export default function GorgiasAlternativesPage() {
                 ) : null}
                 <div className="mt-auto border-t border-line pt-5">
                   {affiliateKey ? (
-                    <VendorCta affiliateKey={affiliateKey} />
+                    <VendorCta
+                    affiliateKey={affiliateKey}
+                    subId={PAGE_SUB_ID}
+                    modeledMonthly={card.monthly}
+                  />
                   ) : null}
                   {card.key === "zipchat" ? (
                     <p className="mt-3 text-xs leading-5 text-muted">
@@ -422,12 +458,12 @@ export default function GorgiasAlternativesPage() {
           Same-scenario totals
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. One scenario, every option:{" "}
+          One scenario, every option:{" "}
           {inputs.tickets.toLocaleString("en-US")} tickets, {inputs.aiRate}%
           AI resolution, {inputs.seats} seats.
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[52rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Option</th>
@@ -500,11 +536,11 @@ export default function GorgiasAlternativesPage() {
           Modeled totals at three team sizes
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. Monthly-plan effective totals; the AI resolution
+          Monthly-plan effective totals; the AI resolution
           rate stays at {inputs.aiRate}% while volume and seats change.
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[52rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Option</th>
@@ -658,7 +694,7 @@ export default function GorgiasAlternativesPage() {
           Related research
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-cost-calculator"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -670,7 +706,7 @@ export default function GorgiasAlternativesPage() {
               rate, seats and AI fee.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-pricing"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -682,7 +718,7 @@ export default function GorgiasAlternativesPage() {
               used on this page.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/blog/001-gorgias-double-billing"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
