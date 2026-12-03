@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AffiliateNotice from "@/components/affiliate-notice";
+import VendorCta from "@/components/vendor-cta";
 import JsonLd from "@/components/json-ld";
-import {
-  AFFILIATE_FALLBACK_HREF,
-  affiliateLinks,
-  getAffiliateUrl,
-  type AffiliateKey,
-} from "@/config/affiliates";
+
 import {
   computeScenario,
   getDefaultAssumptions,
@@ -58,37 +54,6 @@ export const metadata: Metadata = {
       "Helpdesk meters vs AI reply tiers, modeled side by side.",
   },
 };
-
-function VendorCta({ affiliateKey }: { affiliateKey: AffiliateKey }) {
-  const href = getAffiliateUrl(affiliateKey, PAGE_SUB_ID);
-  const pending =
-    !affiliateLinks[affiliateKey].href.trim() ||
-    href === AFFILIATE_FALLBACK_HREF;
-
-  if (pending) {
-    return (
-      <button
-        type="button"
-        disabled
-        className="inline-flex cursor-not-allowed items-center justify-center border border-line px-4 py-2 text-xs uppercase tracking-[0.12em] text-muted"
-      >
-        No active partner link
-      </button>
-    );
-  }
-
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="sponsored nofollow noopener"
-      className="inline-flex items-center gap-1.5 border border-accent px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] text-accent hover:bg-highlight"
-    >
-      Review on vendor site
-      <span aria-hidden="true">↗</span>
-    </a>
-  );
-}
 
 function totalFor(key: ProductKey, scenario: ScenarioResult): number {
   if (key === "gorgias") return scenario.gorgias.monthly;
@@ -239,7 +204,7 @@ export default function GorgiasVsZipchatPage() {
           Same-scenario cost comparison
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. Both scenarios hold the AI resolution rate at{" "}
+          Both scenarios hold the AI resolution rate at{" "}
           {inputs.aiRate}% and the replies-per-resolution assumption at{" "}
           {assumptions.zipchatRepliesPerResolution}. The default is{" "}
           {inputs.tickets.toLocaleString("en-US")} tickets with{" "}
@@ -249,7 +214,7 @@ export default function GorgiasVsZipchatPage() {
           the AI layer only — no seats, no helpdesk.
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[56rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[56rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Option</th>
@@ -345,7 +310,7 @@ export default function GorgiasVsZipchatPage() {
               {catalog.products.gorgias.notes} The recorded tiers are:
             </p>
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
+              <table className="data-table w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                     <th className="py-2 pr-4 font-medium">Tier</th>
@@ -397,7 +362,7 @@ export default function GorgiasVsZipchatPage() {
               {zipchat.notes}
             </p>
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
+              <table className="data-table w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                     <th className="py-2 pr-4 font-medium">Tier</th>
@@ -549,7 +514,7 @@ export default function GorgiasVsZipchatPage() {
           Check both vendors
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col border border-line p-5">
+          <div className="card flex flex-col p-5">
             <h3 className="font-serif text-lg">Gorgias</h3>
             <p className="mt-2 text-sm leading-7 text-muted">
               Modeled default: {usd.format(gDefault)} per month. Gorgias is
@@ -565,7 +530,7 @@ export default function GorgiasVsZipchatPage() {
               </Link>
             </div>
           </div>
-          <div className="flex flex-col border border-line p-5">
+          <div className="card flex flex-col p-5">
             <h3 className="font-serif text-lg">Zipchat AI</h3>
             <p className="mt-2 text-sm leading-7 text-muted">
               Modeled default: {usd.format(zDefault)} per month.{" "}
@@ -574,7 +539,7 @@ export default function GorgiasVsZipchatPage() {
               only.
             </p>
             <div className="mt-auto pt-5">
-              <VendorCta affiliateKey="zipchat" />
+              <VendorCta affiliateKey="zipchat" subId={PAGE_SUB_ID} />
             </div>
           </div>
         </div>
@@ -591,7 +556,7 @@ export default function GorgiasVsZipchatPage() {
           Related research
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-cost-calculator"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -603,7 +568,7 @@ export default function GorgiasVsZipchatPage() {
               rate and replies-per-resolution assumption.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/zipchat-pricing"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -615,7 +580,7 @@ export default function GorgiasVsZipchatPage() {
               total on this page.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-alternatives"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
