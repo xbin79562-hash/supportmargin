@@ -188,17 +188,19 @@ export type HelpDeskProduct = ProductMeta & {
 
 export type LiveChatProduct = ProductMeta & {
   plans: {
-    starter: {
+    essential: {
       label: string;
-      maxSeats: number;
       monthlySeatRate: number;
       annualSeatRate: number;
     };
-    team: {
+    growth: {
       label: string;
-      minSeats: number;
       monthlySeatRate: number;
       annualSeatRate: number;
+    };
+    enterprise: {
+      label: string;
+      pricing: "custom";
     };
   };
 };
@@ -464,20 +466,20 @@ export function calculateLiveChat(seats: number, annual: boolean): CostResult {
     finiteOr(seats, pricingCatalog.defaults.inputs.seats),
   );
 
-  const singleSeat = safeSeats === product.plans.starter.maxSeats;
-  const rate = singleSeat
-    ? annual
-      ? product.plans.starter.annualSeatRate
-      : product.plans.starter.monthlySeatRate
-    : annual
-      ? product.plans.team.annualSeatRate
-      : product.plans.team.monthlySeatRate;
+  const essentialRate = annual
+    ? product.plans.essential.annualSeatRate
+    : product.plans.essential.monthlySeatRate;
+  const growthRate = annual
+    ? product.plans.growth.annualSeatRate
+    : product.plans.growth.monthlySeatRate;
+
+  const useGrowth = growthRate < essentialRate;
+  const plan = useGrowth ? product.plans.growth : product.plans.essential;
+  const rate = useGrowth ? growthRate : essentialRate;
 
   return {
     total: safeSeats * rate,
-    detail: singleSeat
-      ? `${product.plans.starter.label} · strictly 1 seat · ${moneyPrecise(rate)}/seat`
-      : `${product.plans.team.label} · ${safeSeats} seats · ${moneyPrecise(rate)}/seat`,
+    detail: `${plan.label} selected · ${moneyPrecise(rate)}/seat · AI agents included`,
   };
 }
 
@@ -653,8 +655,8 @@ export function computeScenario(
     {
       key: "livechat",
       label: pricingCatalog.products.livechat.name,
-      category: "Human chat seats",
-      detail: `${livechat.detail} · human chat seats only; AI add-on billed separately`,
+      category: "Per seat + AI agents",
+      detail: livechat.detail,
       monthly: livechat.total,
       annual: calculateLiveChat(normalizedInputs.seats, true).total,
     },

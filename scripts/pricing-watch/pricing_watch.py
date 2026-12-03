@@ -196,6 +196,17 @@ def num_eq(a, b):
     return abs(float(a) - float(b)) < 0.005
 
 
+def value_eq(a, b):
+    """Field equality: numeric fields compare numerically; string fields
+    (e.g. LiveChat Enterprise pricing, tracked as 'custom') compare as
+    strings. None on either side is always a mismatch (an alarm)."""
+    if a is None or b is None:
+        return False
+    if isinstance(a, str) or isinstance(b, str):
+        return str(a) == str(b)
+    return num_eq(a, b)
+
+
 def norm(text):
     return re.sub(r"\s+", " ", str(text or "")).strip()
 
@@ -337,37 +348,41 @@ def pp_helpdesk(passes, catalog):
 
 
 def pp_livechat(passes, catalog):
+    """LiveChat publishes the unified Text-family lineup (Essential /
+    Growth / Enterprise, 'AI Agents included'). The page FAQ states both
+    billing periods explicitly ('Essential costs $19 per user a month
+    billed yearly, or $25 billed monthly'), so per-seat rates are taken
+    from the FAQ; Enterprise publishes no public price and is tracked
+    as the string 'custom'."""
     cards = {}
     for card in passes["default"]["raw"]:
         name = norm(card.get("plan")).lower()
         if name:
             cards[name] = norm(card.get("card_text"))
+    html = passes["default"]["html"]
     checks = []
-    for plan in ("starter", "team"):
-        for field in ("monthlySeatRate", "annualSeatRate"):
-            checks.append({"field": f"livechat.plans.{plan}.{field}",
-                           "extracted": None})
-    notes = []
-    if "starter" not in cards and "team" not in cards:
-        notes.append(
-            "LiveChat no longer publishes Starter/Team plans: its pricing "
-            "page now presents the unified Text-family lineup (Essential / "
-            "Growth / Enterprise, 'AI Agents included'), so all four "
-            "catalog fields are reported as not found. Observed card "
-            f"prices (billed annually): Essential={cards.get('essential', '')[:80]}"
-        )
+    for plan in ("essential", "growth"):
         faq = re.search(
-            r"Essential costs \$([\d.]+) per user a month billed yearly, "
-            r"or \$([\d.]+) billed monthly", passes["default"]["html"])
-        faq_g = re.search(
-            r"Growth costs \$([\d.]+) per user a month billed yearly, "
-            r"or \$([\d.]+) billed monthly", passes["default"]["html"])
-        if faq and faq_g:
-            notes.append(
-                "Page FAQ states the unified prices explicitly: Essential "
-                f"${faq.group(1)} billed yearly / ${faq.group(2)} billed "
-                f"monthly; Growth ${faq_g.group(1)} billed yearly / "
-                f"${faq_g.group(2)} billed monthly, per user.")
+            rf"{plan.capitalize()} costs \$([\d.]+) per user a month "
+            r"billed yearly, or \$([\d.]+) billed monthly", html)
+        checks.append({"field": f"livechat.plans.{plan}.monthlySeatRate",
+                       "extracted": float(faq.group(2)) if faq else None})
+        checks.append({"field": f"livechat.plans.{plan}.annualSeatRate",
+                       "extracted": float(faq.group(1)) if faq else None})
+    checks.append({"field": "livechat.plans.enterprise.pricing",
+                   "extracted": "custom" if "enterprise" in cards else None})
+    notes = [
+        "LiveChat's Starter/Team plans are gone: the catalog now tracks "
+        "the unified Essential / Growth per-seat rates (from the page "
+        "FAQ, which states both billing periods) and Enterprise as "
+        "'custom' (no public price published).",
+    ]
+    missing = [p for p in ("essential", "growth", "enterprise")
+               if p not in cards]
+    if missing:
+        notes.append(
+            "Plan cards not found on the page for: " + ", ".join(missing)
+            + "; the affected fields are reported as not found.")
     return {"checks": checks, "notes": notes}
 
 
@@ -529,7 +544,7 @@ async def run_vendor(browser_context, vendor, catalog, dump_dir):
     checks = result["checks"]
     for check in checks:
         check["catalog"] = catalog_value(catalog, check["field"])
-        check["match"] = num_eq(check["catalog"], check["extracted"])
+        check["match"] = value_eq(check["catalog"], check["extracted"])
     return {"vendor": vendor, "url": cfg["url"], "checks": checks,
             "notes": result.get("notes", []),
             "ok": all(c["match"] for c in checks)}
@@ -569,7 +584,7 @@ async def main_async(args) -> int:
             for check in res.get("checks", []):
                 if not check["match"] and check["extracted"] is not None:
                     value = check["extracted"]
-                    if float(value).is_integer():
+                    if isinstance(value, float) and value.is_integer():
                         value = int(value)
                     set_catalog_value(suggested, check["field"], value)
                     changed = True

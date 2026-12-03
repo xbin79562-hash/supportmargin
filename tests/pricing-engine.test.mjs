@@ -45,7 +45,7 @@ test("default monthly scenario matches the pre-refactor calculator output", () =
   assert.equal(comparisons.smartsupp.monthly, 115);
   assert.equal(comparisons.text.monthly, 396);
   assert.equal(comparisons.helpdesk.monthly, 396);
-  assert.equal(comparisons.livechat.monthly, 118);
+  assert.equal(comparisons.livechat.monthly, 50);
   assert.equal(comparisons.zipchat.monthly, 300);
 });
 
@@ -67,8 +67,8 @@ test("annual billing uses distinct annual per-month rates", () => {
   assert.equal(annualComparisons.text.monthly, 356);
   assert.equal(monthlyComparisons.helpdesk.monthly, 396);
   assert.equal(annualComparisons.helpdesk.monthly, 356);
-  assert.equal(monthlyComparisons.livechat.monthly, 118);
-  assert.equal(annualComparisons.livechat.monthly, 98);
+  assert.equal(monthlyComparisons.livechat.monthly, 50);
+  assert.equal(annualComparisons.livechat.monthly, 38);
   assert.equal(monthlyComparisons.zipchat.monthly, 300);
   assert.equal(annualComparisons.zipchat.monthly, 240);
 });
@@ -165,7 +165,7 @@ test("extreme boundary values stay finite and normalized", () => {
   );
   assert.equal(twentySeats.gorgias.tier.id, "basic");
   assert.equal(comparisonMap(twentySeats).smartsupp.monthly, 707);
-  assert.equal(comparisonMap(twentySeats).livechat.monthly, 1180);
+  assert.equal(comparisonMap(twentySeats).livechat.monthly, 500);
 
   const hugeVolume = computeScenario(
     { ...inputs, tickets: 1_000_000 },
@@ -192,7 +192,7 @@ const EXPECTED_AI_COVERAGE = {
   smartsupp: "includes-ai",
   text: "includes-ai",
   helpdesk: "includes-ai",
-  livechat: "human-only",
+  livechat: "includes-ai",
   zipchat: "ai-only",
 };
 
@@ -223,9 +223,9 @@ test("all 6 products carry display metadata with the expected AI coverage", () =
     );
   }
 
-  assert.equal(products.livechat.aiCoverage, "human-only");
-  assert.match(products.livechat.tradeoffNote, /AI automation is not bundled/i);
-  assert.match(products.livechat.tradeoffNote, /capacity/i);
+  assert.equal(products.livechat.aiCoverage, "includes-ai");
+  assert.match(products.livechat.tradeoffNote, /AI agents included/i);
+  assert.match(products.livechat.tradeoffNote, /headcount/i);
 });
 
 test("display metadata never leaks into calculator or API output", () => {
@@ -252,7 +252,7 @@ test("display metadata never leaks into calculator or API output", () => {
   ]);
 
   const livechatMeta = getProductDisplayMeta("livechat");
-  assert.equal(livechatMeta.aiCoverage, "human-only");
+  assert.equal(livechatMeta.aiCoverage, "includes-ai");
   assert.equal(livechatMeta.bestFor, pricingCatalog.products.livechat.bestFor);
   assert.equal(livechatMeta.tradeoffNote, pricingCatalog.products.livechat.tradeoffNote);
 });
@@ -279,11 +279,11 @@ test("comparison brief contains inputs, all vendors, coverage notes and sourcing
   }
 
   const livechatLine = brief.split("\n").find((row) => row.startsWith("- LiveChat"));
-  assert.ok(livechatLine.includes(NOT_LIKE_FOR_LIKE_NOTE));
+  assert.ok(!livechatLine.includes(NOT_LIKE_FOR_LIKE_NOTE));
   assert.equal(
     brief.split(NOT_LIKE_FOR_LIKE_NOTE).length - 1,
-    1,
-    "only the human-only tool carries the not-like-for-like note",
+    0,
+    "no human-only tools remain in the catalog, so the note never appears",
   );
 
   assert.ok(brief.includes(`Pricing verified: ${pricingCatalog.verifiedAt}`));
@@ -379,7 +379,7 @@ test("comparison brief appends per-ticket cost to the baseline and all vendors",
   assert.match(brief, /\$0\.74\/ticket/);
   assert.match(brief, /\$0\.66\/ticket/);
   assert.match(brief, /\$0\.115\/ticket/);
-  assert.match(brief, /\$0\.118\/ticket/);
+  assert.match(brief, /\$0\.05\/ticket/);
   assert.match(brief, /\$0\.3\/ticket|\$0\.30\/ticket/);
 
   const zeroBrief = buildComparisonBrief({

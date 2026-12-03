@@ -191,22 +191,24 @@
       "billingModel": "seat-based",
       "pricingUrl": "https://www.livechat.com/pricing/",
       "affiliateKey": "livechat",
-      "notes": "Human chat seats only; AI automation is not bundled and any AI add-on is billed separately.",
-      "aiCoverage": "human-only",
-      "bestFor": "Teams with stable headcount that handle every conversation with human agents on capped per-seat pricing.",
-      "tradeoffNote": "Fixed per-seat bills, but AI automation is not bundled; at high ticket volume, check human agent capacity.",
+      "notes": "LiveChat now publishes Text's unified per-seat pricing, with AI agents included in the plans. The model auto-selects the cheaper of Essential or Growth per seat; Enterprise is custom-priced and not modeled.",
+      "aiCoverage": "includes-ai",
+      "bestFor": "Teams that want LiveChat's chat widget at Text's unified per-seat pricing with AI agents included in every plan.",
+      "tradeoffNote": "Per-seat pricing with AI agents included keeps bills predictable, but cost scales with headcount and Shopify order actions are shallower than Gorgias.",
       "plans": {
-        "starter": {
-          "label": "Starter",
-          "maxSeats": 1,
+        "essential": {
+          "label": "Essential",
           "monthlySeatRate": 25,
           "annualSeatRate": 19
         },
-        "team": {
-          "label": "Team",
-          "minSeats": 2,
-          "monthlySeatRate": 59,
-          "annualSeatRate": 49
+        "growth": {
+          "label": "Growth",
+          "monthlySeatRate": 99,
+          "annualSeatRate": 79
+        },
+        "enterprise": {
+          "label": "Enterprise",
+          "pricing": "custom"
         }
       }
     },
