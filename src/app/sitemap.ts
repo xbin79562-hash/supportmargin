@@ -23,6 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     "/",
     "/gorgias-cost-calculator",
+    "/gorgias-pricing",
+    "/gorgias-alternatives",
     "/blog",
     "/about",
     "/affiliate-disclosure",
