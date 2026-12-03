@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AffiliateNotice from "@/components/affiliate-notice";
+import VendorCta from "@/components/vendor-cta";
 import JsonLd from "@/components/json-ld";
-import { getAffiliateUrl } from "@/config/affiliates";
+
 import {
   calculateSmartsupp,
   computeScenario,
@@ -57,20 +58,6 @@ const teamSizes: Array<{
   { label: "Small team (model default)", tickets: 1000, seats: 2 },
   { label: "Growing team", tickets: 3000, seats: 5 },
 ];
-
-function VendorCta() {
-  return (
-    <a
-      href={getAffiliateUrl("smartsupp", PAGE_SUB_ID)}
-      target="_blank"
-      rel="sponsored nofollow noopener"
-      className="inline-flex items-center gap-1.5 border border-accent px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] text-accent hover:bg-highlight"
-    >
-      Review on vendor site
-      <span aria-hidden="true">↗</span>
-    </a>
-  );
-}
 
 export default function SmartsuppPricingPage() {
   const inputs = getDefaultInputs();
@@ -222,11 +209,11 @@ export default function SmartsuppPricingPage() {
           The seat plans in the catalog
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. Rates below are the plan rates recorded in our
+          Rates below are the plan rates recorded in our
           pricing catalog (verified {catalog.verifiedAt}). {product.notes}
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[52rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Plan</th>
@@ -292,7 +279,7 @@ export default function SmartsuppPricingPage() {
           from the catalog record for re-checking.
         </p>
         <div className="mt-6">
-          <VendorCta />
+          <VendorCta affiliateKey="smartsupp" subId={PAGE_SUB_ID} />
         </div>
       </section>
 
@@ -348,7 +335,7 @@ export default function SmartsuppPricingPage() {
           Modeled totals at three team sizes
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. Each row holds the AI resolution rate at{" "}
+          Each row holds the AI resolution rate at{" "}
           {inputs.aiRate}% and varies only ticket volume and seats. The
           Gorgias-style baseline is shown on the same scenario for contrast;
           its full breakdown is on the{" "}
@@ -361,7 +348,7 @@ export default function SmartsuppPricingPage() {
           page.
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[52rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Team size</th>
@@ -534,7 +521,7 @@ export default function SmartsuppPricingPage() {
           Related research
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-cost-calculator"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -546,7 +533,7 @@ export default function SmartsuppPricingPage() {
               rate and seats.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-pricing"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -558,7 +545,7 @@ export default function SmartsuppPricingPage() {
               used on this page.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-alternatives"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
