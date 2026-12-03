@@ -648,9 +648,9 @@ export default function GorgiasCostCalculator() {
         </div>
         <p className="mt-3 text-xs text-muted">{PRICING_LABEL}</p>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          Each card uses its own published billing structure. Text and HelpDesk
-          share unified Text pricing; LiveChat covers human chat seats only,
-          with AI add-ons billed separately. Every figure is a modeled estimate
+          Each card uses its own published billing structure. Text, HelpDesk
+          and LiveChat share the unified Text-family per-seat pricing, with
+          AI agents included in the plans. Every figure is a modeled estimate
           based on public November 2026 pricing — verify live pricing on vendor
           site.
         </p>

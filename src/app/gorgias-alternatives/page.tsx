@@ -125,7 +125,7 @@ export default function GorgiasAlternativesPage() {
   const faqItems = [
     {
       question: "What is the lowest-cost Gorgias alternative in the model?",
-      answer: `At the default scenario, ${cheapest?.label ?? "the lowest modeled option"} models lowest at ${usd.format(alternativeMin)} per month on monthly billing, against a ${usd.format(gorgiasMonthly)} Gorgias-style baseline. Read the card before treating that as a recommendation: the model prices each vendor's published structure, and the lowest total can rest on different inclusions — Smartsupp's figure, for example, includes modeled Mira AI packs of 100 AI chats, while LiveChat's covers human seats only.`,
+      answer: `At the default scenario, ${cheapest?.label ?? "the lowest modeled option"} models lowest at ${usd.format(alternativeMin)} per month on monthly billing, against a ${usd.format(gorgiasMonthly)} Gorgias-style baseline. Read the card before treating that as a recommendation: the model prices each vendor's published structure, and the lowest total can rest on different inclusions — Smartsupp's figure, for example, includes modeled Mira AI packs of 100 AI chats, while LiveChat's prices the Essential per-seat rate of its unified lineup, AI agents included.`,
     },
     {
       question: "Which alternative is easiest to budget when volume spikes?",
@@ -140,7 +140,7 @@ export default function GorgiasAlternativesPage() {
     {
       question: "Why does LiveChat model so low next to the others?",
       answer:
-        "Because the totals are not like-for-like. LiveChat's catalog record covers human chat seats only; AI automation is not bundled and any AI add-on is billed separately, so its modeled figure prices a human-only setup. The seat-based totals for Text, HelpDesk and Smartsupp include AI packs or resolutions in their structures. Compare the inclusions, not just the totals.",
+        "Because the model prices LiveChat's Essential plan, the entry tier of its unified Text-family lineup, at $25 per seat on monthly billing — the cheaper of its two published per-seat rates. AI agents are included in that plan; the step-up Growth tier at $99 per seat would model higher, and Enterprise is custom-priced. Compare the inclusions, not just the totals.",
     },
     {
       question: "How do I choose between Text and HelpDesk?",
