@@ -169,7 +169,7 @@ function VendorLink({
   affiliateKey: AffiliateKey;
   children: ReactNode;
 }) {
-  const href = getAffiliateUrl(affiliateKey);
+  const href = getAffiliateUrl(affiliateKey, "home_directory");
 
   if (href === AFFILIATE_FALLBACK_HREF) {
     return (
