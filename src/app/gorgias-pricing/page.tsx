@@ -195,14 +195,14 @@ export default function GorgiasPricingPage() {
           The four tiers in the catalog
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. Rates below are the per-month tier rates recorded
+          Rates below are the per-month tier rates recorded
           in our pricing catalog (verified {catalog.verifiedAt}). Helpdesk
           tiers include seats; AI Agent resolutions are modeled as an
           additional per-resolution charge, covered in the AI meter section
           below.
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[52rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Tier</th>
@@ -355,13 +355,13 @@ export default function GorgiasPricingPage() {
           Modeled totals at three team sizes
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. Each row holds the AI resolution rate at{" "}
+          Each row holds the AI resolution rate at{" "}
           {inputs.aiRate}% and varies only ticket volume and seats. Tier
           labels are the model&apos;s auto-selected cheapest eligible tier
           for that scenario.
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[52rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Team size</th>
@@ -495,7 +495,7 @@ export default function GorgiasPricingPage() {
           Related research
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-cost-calculator"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -507,7 +507,7 @@ export default function GorgiasPricingPage() {
               rate, seats and AI fee.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-alternatives"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -519,7 +519,7 @@ export default function GorgiasPricingPage() {
               trade-offs and a switching checklist.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/blog/001-gorgias-double-billing"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"

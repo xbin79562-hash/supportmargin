@@ -229,11 +229,11 @@ export default function ZipchatPricingPage() {
           The reply tiers in the catalog
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. Rates below are the tier rates recorded in our
+          Rates below are the tier rates recorded in our
           pricing catalog (verified {catalog.verifiedAt}). {product.notes}
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[52rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Tier</th>
@@ -350,7 +350,7 @@ export default function ZipchatPricingPage() {
           Modeled totals at three team sizes
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. Each row holds the AI resolution rate at{" "}
+          Each row holds the AI resolution rate at{" "}
           {inputs.aiRate}% and the replies-per-resolution assumption at{" "}
           {repliesPerResolution}, varying only ticket volume and seats. The
           Gorgias-style baseline is shown on the same scenario for scale;
@@ -364,7 +364,7 @@ export default function ZipchatPricingPage() {
           page.
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[52rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Team size</th>
@@ -544,7 +544,7 @@ export default function ZipchatPricingPage() {
           Related research
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-cost-calculator"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -556,7 +556,7 @@ export default function ZipchatPricingPage() {
               rate and replies-per-resolution assumption.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-pricing"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -568,7 +568,7 @@ export default function ZipchatPricingPage() {
               this layer is compared against.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-alternatives"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
