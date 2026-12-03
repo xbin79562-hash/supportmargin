@@ -1,8 +1,23 @@
 import type { MetadataRoute } from "next";
+import pricingCatalog from "@/data/pricing-catalog.json";
 import { getAllPosts } from "@/lib/blog";
 
-const siteLastModified = new Date("2026-11-27T00:00:00.000Z");
+// Static routes present research derived from the pricing catalog, so their
+// lastModified tracks the catalog verification month (verifiedAt is "YYYY-MM")
+// instead of a hand-maintained date.
+const siteLastModified = new Date(
+  `${pricingCatalog.verifiedAt}-01T00:00:00.000Z`,
+);
 const baseUrl = "https://supportmargin.com";
+
+/**
+ * Q1 extension point: programmatic routes (for example /compare/[a]-vs-[b]
+ * and /[vendor]-pricing) will be generated from the pricing catalog here
+ * once those templates ship. Returns no routes yet, by design.
+ */
+function getProgrammaticRoutes(): MetadataRoute.Sitemap {
+  return [];
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -29,5 +44,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...postRoutes];
+  return [...staticRoutes, ...postRoutes, ...getProgrammaticRoutes()];
 }

@@ -738,7 +738,7 @@ export default function GorgiasCostCalculator() {
                       disabled
                       className="inline-flex cursor-not-allowed items-center justify-center border border-line px-4 py-2 text-xs uppercase tracking-[0.12em] text-muted"
                     >
-                      Partner link pending approval
+                      No active partner link
                     </button>
                   ) : (
                     <a

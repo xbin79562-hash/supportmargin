@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import JsonLd from "@/components/json-ld";
+import UmamiAnalytics from "@/components/umami-analytics";
 import "./globals.css";
 
 const siteUrl = "https://supportmargin.com";
@@ -72,6 +73,7 @@ export default function RootLayout({
       <body className="min-h-full font-sans antialiased">
         <JsonLd data={organizationSchema} />
         <JsonLd data={websiteSchema} />
+        <UmamiAnalytics />
         <div className="mx-auto flex min-h-full w-full max-w-[1180px] flex-col px-5 sm:px-8">
           <header className="border-b border-line">
             <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 py-6">
@@ -96,19 +98,24 @@ export default function RootLayout({
                 ))}
               </nav>
             </div>
-            <p className="border-t border-line py-3 text-xs leading-relaxed text-muted">
-              <span className="mr-2 font-medium uppercase tracking-[0.14em] text-ink">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line bg-highlight/40 px-3 py-3 text-xs leading-relaxed text-ink">
+              <span className="font-medium uppercase tracking-[0.14em] text-accent">
                 Disclosure
               </span>
-              Some outgoing links are affiliate links. Read the{" "}
-              <Link
-                href="/affiliate-disclosure"
-                className="underline decoration-line underline-offset-4 hover:text-accent"
-              >
-                affiliate disclosure
-              </Link>
-              .
-            </p>
+              <span>
+                Some outgoing links are affiliate links. If you sign up through
+                them, SupportMargin may earn a commission at no extra cost to
+                you. Commissions never change the pricing model or assumptions
+                shown here. Read the{" "}
+                <Link
+                  href="/affiliate-disclosure"
+                  className="font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
+                >
+                  affiliate disclosure
+                </Link>
+                .
+              </span>
+            </div>
           </header>
 
           <main className="flex-1">{children}</main>
@@ -138,8 +145,14 @@ export default function RootLayout({
               </nav>
             </div>
             <p className="mt-8 border-t border-line pt-5 text-xs text-muted">
-              Editorial draft. Affiliate relationships are described on the
-              disclosure page.
+              Some outgoing links are affiliate links. Details are on the{" "}
+              <Link
+                href="/affiliate-disclosure"
+                className="underline decoration-line underline-offset-4 hover:text-accent"
+              >
+                disclosure page
+              </Link>
+              .
             </p>
           </footer>
         </div>

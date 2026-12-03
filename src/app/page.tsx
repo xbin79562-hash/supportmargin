@@ -7,6 +7,7 @@ import {
   getAffiliateUrl,
   type AffiliateKey,
 } from "@/config/affiliates";
+import JsonLd from "@/components/json-ld";
 import { getAllPosts } from "@/lib/blog";
 import pricingCatalog from "@/data/pricing-catalog.json";
 import {
@@ -81,22 +82,22 @@ const frameworkRows = [
   {
     area: "Channel coverage",
     detail: "Channels listed in public documentation, recorded without estimates.",
-    status: "Draft definition",
+    status: "Definition only",
   },
   {
     area: "Support workflow",
     detail: "Ticket routing and escalation descriptions as published by vendors.",
-    status: "Draft definition",
+    status: "Definition only",
   },
   {
     area: "Automation",
     detail: "Chatbot and macro capabilities described in vendor materials.",
-    status: "Draft definition",
+    status: "Definition only",
   },
   {
     area: "Cost categories",
     detail: "Pricing dimensions used for comparison, listed without figures.",
-    status: "Draft definition",
+    status: "Definition only",
   },
 ];
 
@@ -115,7 +116,7 @@ const directory: {
     key: "chatbot",
     category: "Automated messaging",
     note: "Vendor page and product information.",
-    tag: "Directory only — not yet modeled in calculator",
+    tag: "Directory only — not in calculator",
   },
   {
     key: "helpdesk",
@@ -135,7 +136,7 @@ const directory: {
   {
     key: "zipchat",
     category: "AI assistant",
-    note: "No registry URL has been supplied yet.",
+    note: "Modeled in the calculator; no partner link is active yet.",
   },
 ];
 
@@ -173,7 +174,7 @@ function VendorLink({
   if (href === AFFILIATE_FALLBACK_HREF) {
     return (
       <span className="text-xs uppercase tracking-[0.12em] text-muted">
-        Link pending
+        No active partner link
       </span>
     );
   }
@@ -206,8 +207,35 @@ export default function Home() {
   const alternativeMin = Math.min(...alternativeMonthly);
   const alternativeMax = Math.max(...alternativeMonthly);
 
+  // Tool directory as structured data. Vendor names come from the affiliate
+  // registry and pricing-page URLs from the pricing catalog, so the schema
+  // cannot drift from what the page renders. The Organization schema itself
+  // is emitted once by the root layout.
+  const pricingUrlByKey = new Map<string, string>();
+  for (const product of Object.values(catalog.products)) {
+    if (product.affiliateKey && product.pricingUrl) {
+      pricingUrlByKey.set(product.affiliateKey, product.pricingUrl);
+    }
+  }
+  const directorySchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": "https://supportmargin.com/#tool-directory",
+    name: "SupportMargin tool directory",
+    itemListElement: directory.map((entry, index) => {
+      const pricingUrl = pricingUrlByKey.get(entry.key);
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        name: affiliateLinks[entry.key].label,
+        ...(pricingUrl ? { item: pricingUrl } : {}),
+      };
+    }),
+  };
+
   return (
     <>
+      <JsonLd data={directorySchema} />
       <section className="border-b border-line py-16 sm:py-20">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
           <div>
@@ -340,8 +368,9 @@ export default function Home() {
       <section id="framework" className="scroll-mt-8 py-16 sm:py-20">
         <SectionHeading number="02" id="framework-heading" title="Framework" />
         <p className="mt-6 max-w-2xl text-sm leading-7 text-muted">
-          The framework defines what a comparison would record. All entries are
-          currently structural definitions; no results are published.
+          The framework defines the dimensions a comparison records. Each entry
+          below states what is captured and its current scope. Worked figures
+          are published in the calculator and the research blog.
         </p>
         <div className="mt-8 overflow-x-auto">
           <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
@@ -381,7 +410,8 @@ export default function Home() {
         <SectionHeading number="03" id="directory-heading" title="Tool directory" />
         <p className="mt-6 max-w-2xl text-sm leading-7 text-muted">
           These entries collect public vendor pages for reference. Some links
-          are affiliate links; see the{" "}
+          are affiliate links; a commission, if earned, costs you nothing and
+          does not change how tools are modeled. See the{" "}
           <Link
             href="/affiliate-disclosure"
             className="underline decoration-line underline-offset-4 hover:text-accent"
@@ -417,8 +447,8 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-5 text-xs leading-5 text-muted">
-          An entry without a registry URL appears as “Link pending” and is not
-          linked.
+          An entry without an active partner link is labeled “No active partner
+          link” and is not linked.
         </p>
       </section>
 
@@ -426,20 +456,29 @@ export default function Home() {
         <SectionHeading number="04" id="method-heading" title="Method and notes" />
         <div className="mt-10 grid gap-10 sm:grid-cols-2">
           <div>
-            <h3 className="font-serif text-xl">Editorial process</h3>
+            <h3 className="font-serif text-xl">Sources and review</h3>
             <p className="mt-3 text-sm leading-7 text-muted">
-              Draft placeholder. Source criteria, review steps, and update dates
-              will be added here after review.
+              Figures come from public vendor pricing pages collected in the{" "}
+              <Link
+                href="/api/v1/catalog"
+                className="underline decoration-line underline-offset-4 hover:text-accent"
+              >
+                open pricing catalog
+              </Link>
+              , with a verification date shown on every page. Each model states
+              its assumptions so readers can change them. Affiliate
+              relationships never affect which figures are published.
             </p>
           </div>
           <div>
             <h3 className="font-serif text-xl">Corrections</h3>
             <p className="mt-3 text-sm leading-7 text-muted">
-              Draft placeholder. Send corrections through the{" "}
+              Send corrections or source tips through the{" "}
               <Link href="/contact" className="underline underline-offset-4">
                 contact page
               </Link>
-              ; changes will be noted on the page they affect.
+              . Verified changes are applied to the affected page and reflected
+              in its figures and verification date.
             </p>
           </div>
         </div>

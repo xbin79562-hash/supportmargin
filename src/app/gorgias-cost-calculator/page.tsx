@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GorgiasCostCalculator from "@/components/gorgias-cost-calculator";
+import AffiliateNotice from "@/components/affiliate-notice";
 import JsonLd from "@/components/json-ld";
 import pricingCatalog from "@/data/pricing-catalog.json";
 import { getAllPosts } from "@/lib/blog";
@@ -210,25 +211,12 @@ export default function GorgiasCostCalculatorPage() {
         </p>
       </header>
 
-      <div className="mt-8 max-w-3xl border-y border-line bg-highlight/40 px-5 py-4 text-sm leading-7">
-        <p>
-          <span className="mr-2 font-medium uppercase tracking-[0.12em]">
-            Affiliate disclosure
-          </span>
-          Some vendor links below are affiliate links. See the{" "}
-          <Link
-            href="/affiliate-disclosure"
-            className="underline decoration-line underline-offset-4 hover:text-accent"
-          >
-            affiliate disclosure
-          </Link>{" "}
-          for details.
-        </p>
-        <p className="mt-2 text-muted">
-          Verify live pricing on vendor site. All amounts shown are modeled
-          estimates from editable assumptions, not verified quotes.
-        </p>
-      </div>
+      <AffiliateNotice className="mt-8 max-w-3xl" />
+
+      <p className="mt-3 max-w-3xl text-xs leading-6 text-muted">
+        Verify live pricing on vendor site. All amounts shown are modeled
+        estimates from editable assumptions, not verified quotes.
+      </p>
 
       <section className="mt-12 max-w-4xl" aria-labelledby="short-answer">
         <h2

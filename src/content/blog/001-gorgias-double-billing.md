@@ -13,8 +13,6 @@ tags:
   - Helpdesk benchmarks
 ---
 
-> **Affiliate disclosure.** Some links in this article are affiliate links. If a reader follows one and signs up or purchases, SupportMargin may receive a commission at no extra cost to the reader. Commercial relationships do not change our comparison methodology or the modeled assumptions shown below.
->
 > **modeled estimates based on public November 2026 pricing — verify live pricing on vendor site.** Every dollar figure in this article is generated from the editable calculator model. These are modeled estimates, not vendor quotes, negotiated prices or savings promises. Confirm current pricing and terms directly with each vendor before making a decision.
 
 ## 1. The peak-season problem is a stacking problem
@@ -66,7 +64,7 @@ Annual rates are distinct per-month rates, not a monthly figure multiplied by 12
 | Text (`text`) | Growth, per-seat + AI packs | $396.00 | $356.00 | $4,272.00 | −$344.00 |
 | HelpDesk (`helpdesk`) | Shares Text unified pricing | $396.00 | $356.00 | $4,272.00 | −$344.00 |
 | LiveChat (`livechat`) | Team, 2 human-chat seats | $118.00 | $98.00 | $1,176.00 | −$622.00 |
-| Zipchat AI (`zipchat`) — **pending approval, no link** | Pro tier, 1,000 modeled AI replies | $300.00 | $240.00 | $2,880.00 | −$440.00 |
+| Zipchat AI (`zipchat`) — **no active partner link** | Pro tier, 1,000 modeled AI replies | $300.00 | $240.00 | $2,880.00 | −$440.00 |
 
 **modeled estimates based on public November 2026 pricing — verify live pricing on vendor site.** Smartsupp's Mira AI add-on is modeled as packs of 100 AI chats; LiveChat covers human chat seats only, with AI add-ons billed separately; Text and HelpDesk share one unified per-seat structure with AI resolutions included in packs; Zipchat AI is modeled at an editable 2.5 AI replies per resolved conversation.
 
@@ -87,6 +85,6 @@ Open the [Gorgias cost calculator](/gorgias-cost-calculator), change ticket volu
 - [HelpDesk](https://www.helpdesk.com/?a=IVD0VhROg&utm_campaign=pp_helpdesk-default&utm_source=PP&sub_id=001-gorgias-double-billing)
 - [ChatBot](https://www.chatbot.com/?a=IVD0VhROg&utm_campaign=pp_chatbot-default&utm_source=PP&sub_id=001-gorgias-double-billing)
 - [Smartsupp](https://www.smartsupp.com/?affil=1234098&sub_id=001-gorgias-double-billing)
-- Zipchat AI — **pending approval, no link; do not invent a URL**
+- Zipchat AI — no active partner link. The modeled figures remain published.
 
 **modeled estimates based on public November 2026 pricing — verify live pricing on vendor site.**

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/json-ld";
+import AffiliateNotice from "@/components/affiliate-notice";
 import {
   getAllPostSlugs,
   getPostBySlug,
@@ -145,7 +146,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <p className="mt-2 text-base leading-8">{post.answerCapsule}</p>
       </section>
 
-      <aside className="mt-10 max-w-3xl border border-line bg-highlight/40 p-5">
+      <AffiliateNotice className="mt-10 max-w-3xl" />
+
+      <aside className="mt-6 max-w-3xl border border-line bg-highlight/40 p-5">
         <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted">
           Hub-and-spoke link
         </p>
