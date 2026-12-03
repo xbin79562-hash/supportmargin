@@ -19,7 +19,6 @@ import {
 } from "@/lib/pricing/roi";
 
 const catalog = pricingCatalog as unknown as PricingCatalog;
-const PRICING_LABEL = catalog.pricingLabel;
 
 const wholeMoney = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -169,7 +168,7 @@ export default function AiRoiCalculator() {
             Your support volume
           </h2>
           <p className="mt-2 text-xs leading-6 text-muted">
-            {PRICING_LABEL}. Outputs are modeled estimates, not vendor quotes
+            Outputs are modeled estimates, not vendor quotes
             or savings guarantees.
           </p>
 
@@ -288,7 +287,7 @@ export default function AiRoiCalculator() {
             Modeled estimate
           </h2>
           <p className="mt-2 max-w-2xl text-xs leading-6 text-muted">
-            {PRICING_LABEL}. The formulas are published in full in the method
+            The formulas are published in full in the method
             section below; every price comes from the pricing catalog
             (verified {catalog.verifiedAt}).
           </p>

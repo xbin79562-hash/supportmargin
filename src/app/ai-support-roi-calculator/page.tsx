@@ -2,13 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AiRoiCalculator from "@/components/ai-roi-calculator";
 import AffiliateNotice from "@/components/affiliate-notice";
+import VendorCta from "@/components/vendor-cta";
 import JsonLd from "@/components/json-ld";
-import {
-  AFFILIATE_FALLBACK_HREF,
-  affiliateLinks,
-  getAffiliateUrl,
-  type AffiliateKey,
-} from "@/config/affiliates";
+
 import {
   getDefaultInputs,
   PRICING_LABEL,
@@ -61,37 +57,6 @@ export const metadata: Metadata = {
       "What does an AI support layer actually return? Model it with your own labor cost.",
   },
 };
-
-function VendorCta({ affiliateKey }: { affiliateKey: AffiliateKey }) {
-  const href = getAffiliateUrl(affiliateKey, PAGE_SUB_ID);
-  const pending =
-    !affiliateLinks[affiliateKey].href.trim() ||
-    href === AFFILIATE_FALLBACK_HREF;
-
-  if (pending) {
-    return (
-      <button
-        type="button"
-        disabled
-        className="inline-flex cursor-not-allowed items-center justify-center border border-line px-4 py-2 text-xs uppercase tracking-[0.12em] text-muted"
-      >
-        No active partner link
-      </button>
-    );
-  }
-
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="sponsored nofollow noopener"
-      className="inline-flex items-center gap-1.5 border border-accent px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] text-accent hover:bg-highlight"
-    >
-      Review on vendor site
-      <span aria-hidden="true">↗</span>
-    </a>
-  );
-}
 
 export default function AiSupportRoiCalculatorPage() {
   const defaults = getDefaultInputs();
@@ -263,7 +228,7 @@ export default function AiSupportRoiCalculatorPage() {
           <p className="text-xs text-muted">No JavaScript required to read.</p>
         </div>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. All four options at the default scenario:{" "}
+          All four options at the default scenario:{" "}
           {defaults.tickets.toLocaleString("en-US")} tickets,{" "}
           {defaults.aiRate}% AI resolution, monthly billing, and the
           placeholder human cost of {usd.format(ROI_DEFAULT_HUMAN_COST_PER_TICKET)}{" "}
@@ -273,7 +238,7 @@ export default function AiSupportRoiCalculatorPage() {
           each one leaves out.
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[52rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">AI option</th>
@@ -397,7 +362,7 @@ export default function AiSupportRoiCalculatorPage() {
           The AI unit prices behind the model
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. These are the catalog records the calculator
+          These are the catalog records the calculator
           prices from (verified {catalog.verifiedAt}); the same records drive
           the{" "}
           <Link
@@ -409,7 +374,7 @@ export default function AiSupportRoiCalculatorPage() {
           .
         </p>
         <div className="mt-8 grid gap-5 lg:grid-cols-2">
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <h3 className="font-serif text-lg">{zipchat.name}</h3>
             <p className="mt-2 text-xs leading-6 text-muted">
               Standalone AI reply plan, tiered by included replies per month.
@@ -429,7 +394,7 @@ export default function AiSupportRoiCalculatorPage() {
               ))}
             </dl>
             <div className="mt-5 border-t border-line pt-5">
-              <VendorCta affiliateKey="zipchat" />
+              <VendorCta affiliateKey="zipchat" subId={PAGE_SUB_ID} />
               <p className="mt-2 text-xs leading-5 text-muted">
                 Zipchat is modeled from its public pricing; no partner link
                 is active, so the plan is presented as data only. Full
@@ -445,7 +410,7 @@ export default function AiSupportRoiCalculatorPage() {
             </div>
           </div>
 
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <h3 className="font-serif text-lg">Gorgias AI Agent meter</h3>
             <p className="mt-2 text-xs leading-6 text-muted">
               A per-resolution meter stacked on the Gorgias helpdesk tiers.
@@ -480,7 +445,7 @@ export default function AiSupportRoiCalculatorPage() {
             </div>
           </div>
 
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <h3 className="font-serif text-lg">{smartsupp.name} Mira AI</h3>
             <p className="mt-2 text-xs leading-6 text-muted">
               AI sold as an add-on pack on top of a Smartsupp seat plan.
@@ -497,11 +462,11 @@ export default function AiSupportRoiCalculatorPage() {
               </div>
             </dl>
             <div className="mt-5 border-t border-line pt-5">
-              <VendorCta affiliateKey="smartsupp" />
+              <VendorCta affiliateKey="smartsupp" subId={PAGE_SUB_ID} />
             </div>
           </div>
 
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <h3 className="font-serif text-lg">{text.name} AI packs</h3>
             <p className="mt-2 text-xs leading-6 text-muted">
               AI resolutions bundled per plan, then sold as packs. HelpDesk
@@ -532,7 +497,7 @@ export default function AiSupportRoiCalculatorPage() {
               </div>
             </dl>
             <div className="mt-5 border-t border-line pt-5">
-              <VendorCta affiliateKey="text" />
+              <VendorCta affiliateKey="text" subId={PAGE_SUB_ID} />
             </div>
           </div>
         </div>
@@ -566,7 +531,7 @@ export default function AiSupportRoiCalculatorPage() {
           Related research
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/gorgias-cost-calculator"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -578,7 +543,7 @@ export default function AiSupportRoiCalculatorPage() {
               and AI charges for all six products on one scenario.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/zipchat-pricing"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -590,7 +555,7 @@ export default function AiSupportRoiCalculatorPage() {
               break-even modeling against the Gorgias AI meter.
             </p>
           </div>
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/best-helpdesk-for-shopify"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"

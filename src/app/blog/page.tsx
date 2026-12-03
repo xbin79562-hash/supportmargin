@@ -71,7 +71,7 @@ export default function BlogIndexPage() {
         ))}
       </section>
 
-      <section className="mt-14 border border-line p-6">
+      <section className="card mt-14 p-6">
         <h2 className="font-serif text-xl">Run your own numbers</h2>
         <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
           The{" "}

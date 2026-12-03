@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
-import {
-  AFFILIATE_FALLBACK_HREF,
-  affiliateLinks,
-  getAffiliateUrl,
-  type AffiliateKey,
-} from "@/config/affiliates";
+import { affiliateLinks, type AffiliateKey } from "@/config/affiliates";
 import JsonLd from "@/components/json-ld";
+import VendorCta from "@/components/vendor-cta";
 import { getAllPosts } from "@/lib/blog";
 import pricingCatalog from "@/data/pricing-catalog.json";
 import {
@@ -27,6 +22,28 @@ const heroCount = new Intl.NumberFormat("en-US");
 
 function money(value: number) {
   return heroMoney.format(value);
+}
+
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/** "2026-11" → "Nov 2026", derived from the catalog verification month. */
+function verifiedLabel(value: string) {
+  const [year, month] = value.split("-");
+  const name = MONTH_NAMES[Number(month) - 1];
+  return name ? `${name} ${year}` : value;
 }
 
 export const metadata: Metadata = {
@@ -54,8 +71,8 @@ export const metadata: Metadata = {
 
 const pageSections = [
   { id: "scope", number: "01", label: "Scope" },
-  { id: "framework", number: "02", label: "Framework" },
-  { id: "directory", number: "03", label: "Tool directory" },
+  { id: "directory", number: "02", label: "Tool directory" },
+  { id: "framework", number: "03", label: "Framework" },
   { id: "method", number: "04", label: "Method" },
 ];
 
@@ -162,36 +179,6 @@ function SectionHeading({
   );
 }
 
-function VendorLink({
-  affiliateKey,
-  children,
-}: {
-  affiliateKey: AffiliateKey;
-  children: ReactNode;
-}) {
-  const href = getAffiliateUrl(affiliateKey, "home_directory");
-
-  if (href === AFFILIATE_FALLBACK_HREF) {
-    return (
-      <span className="text-xs uppercase tracking-[0.12em] text-muted">
-        No active partner link
-      </span>
-    );
-  }
-
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="sponsored nofollow noopener"
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
-    >
-      {children}
-      <span aria-hidden="true">↗</span>
-    </a>
-  );
-}
-
 export default function Home() {
   const firstPost = getAllPosts()[0];
 
@@ -236,33 +223,34 @@ export default function Home() {
   return (
     <>
       <JsonLd data={directorySchema} />
-      <section className="border-b border-line py-16 sm:py-20">
+      <section className="hero-band border-b border-line py-16 sm:py-20">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">
               Independent cost research
             </p>
             <h1 className="mt-6 max-w-3xl font-serif text-4xl leading-[1.08] tracking-tight sm:text-6xl">
-              See when helpdesk ticket overages and AI fees stack up
+              Your Gorgias bill, modeled:{" "}
+              <span className="tnum whitespace-nowrap text-accent">
+                {money(snapshot.gorgias.monthly)}/mo
+              </span>
+              . Five alternatives model at{" "}
+              <span className="tnum whitespace-nowrap text-accent">
+                {money(alternativeMin)}–{money(alternativeMax)}
+              </span>
+              .
             </h1>
             <p className="mt-7 max-w-2xl text-lg leading-8 text-muted">
-              Independent cost modeling for Shopify and DTC e-commerce support
-              teams, built on public vendor pricing verified{" "}
-              {catalog.verifiedAt}.
+              Same tickets, same AI rate, same seats — every figure traced to
+              public vendor pricing, verified {verifiedLabel(catalog.verifiedAt)}.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link
-                href="/gorgias-cost-calculator"
-                className="inline-flex min-h-11 items-center justify-center bg-ink px-6 py-3 text-xs font-medium uppercase tracking-[0.12em] text-paper transition-colors hover:bg-accent"
-              >
-                Open interactive cost calculator
+              <Link href="/gorgias-cost-calculator" className="btn-primary">
+                Run your numbers →
               </Link>
-              <Link
-                href="/blog/001-gorgias-double-billing"
-                className="inline-flex min-h-11 items-center justify-center border border-line px-6 py-3 text-xs font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink"
-              >
-                Read the double-billing breakdown
+              <Link href="/gorgias-alternatives" className="btn-secondary">
+                See the 5 alternatives
               </Link>
             </div>
 
@@ -276,7 +264,7 @@ export default function Home() {
           </div>
 
           <aside className="lg:sticky lg:top-8 lg:self-start">
-            <div className="border border-line bg-highlight/40 p-5">
+            <div className="card bg-highlight/40 p-5">
               <p className="text-xs uppercase tracking-[0.16em] text-muted">
                 Default scenario snapshot
               </p>
@@ -288,7 +276,7 @@ export default function Home() {
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
                   <dt className="text-muted">Gorgias modeled baseline</dt>
-                  <dd className="font-serif text-2xl">
+                  <dd className="tnum font-serif text-2xl">
                     {money(snapshot.gorgias.monthly)}
                     <span className="ml-1 font-sans text-xs text-muted">/mo</span>
                   </dd>
@@ -365,49 +353,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="framework" className="scroll-mt-8 py-16 sm:py-20">
-        <SectionHeading number="02" id="framework-heading" title="Framework" />
-        <p className="mt-6 max-w-2xl text-sm leading-7 text-muted">
-          The framework defines the dimensions a comparison records. Each entry
-          below states what is captured and its current scope. Worked figures
-          are published in the calculator and the research blog.
-        </p>
-        <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
-                <th className="py-3 pr-6 font-medium">Area</th>
-                <th className="py-3 pr-6 font-medium">What is recorded</th>
-                <th className="py-3 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {frameworkRows.map((row) => (
-                <tr key={row.area} className="border-b border-line align-top">
-                  <td className="py-4 pr-6 font-medium">{row.area}</td>
-                  <td className="py-4 pr-6 leading-6 text-muted">{row.detail}</td>
-                  <td className="py-4 text-xs uppercase tracking-[0.1em] text-muted">
-                    {row.status}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-6 text-sm text-muted">
-          Want to test the assumptions? Open the{" "}
-          <Link
-            href="/gorgias-cost-calculator"
-            className="text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
-          >
-            Gorgias cost calculator
-          </Link>
-          .
-        </p>
-      </section>
-
       <section id="directory" className="scroll-mt-8 py-16 sm:py-20">
-        <SectionHeading number="03" id="directory-heading" title="Tool directory" />
+        <SectionHeading number="02" id="directory-heading" title="Tool directory" />
         <p className="mt-6 max-w-2xl text-sm leading-7 text-muted">
           These entries collect public vendor pages for reference. Some links
           are affiliate links; a commission, if earned, costs you nothing and
@@ -442,13 +389,54 @@ export default function Home() {
                   {entry.category} — {entry.note}
                 </p>
               </div>
-              <VendorLink affiliateKey={entry.key}>Visit site</VendorLink>
+              <VendorCta affiliateKey={entry.key} subId="home_directory" />
             </article>
           ))}
         </div>
         <p className="mt-5 text-xs leading-5 text-muted">
-          An entry without an active partner link is labeled “No active partner
-          link” and is not linked.
+          An entry without an active partner link is shown as modeled data
+          only and is not linked.
+        </p>
+      </section>
+
+      <section id="framework" className="scroll-mt-8 py-16 sm:py-20">
+        <SectionHeading number="03" id="framework-heading" title="Framework" />
+        <p className="mt-6 max-w-2xl text-sm leading-7 text-muted">
+          The framework defines the dimensions a comparison records. Each entry
+          below states what is captured and its current scope. Worked figures
+          are published in the calculator and the research blog.
+        </p>
+        <div className="mt-8 overflow-x-auto">
+          <table className="data-table w-full min-w-[36rem] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
+                <th className="py-3 pr-6 font-medium">Area</th>
+                <th className="py-3 pr-6 font-medium">What is recorded</th>
+                <th className="py-3 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {frameworkRows.map((row) => (
+                <tr key={row.area} className="border-b border-line align-top">
+                  <td className="py-4 pr-6 font-medium">{row.area}</td>
+                  <td className="py-4 pr-6 leading-6 text-muted">{row.detail}</td>
+                  <td className="py-4 text-xs uppercase tracking-[0.1em] text-muted">
+                    {row.status}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-6 text-sm text-muted">
+          Want to test the assumptions? Open the{" "}
+          <Link
+            href="/gorgias-cost-calculator"
+            className="text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
+          >
+            Gorgias cost calculator
+          </Link>
+          .
         </p>
       </section>
 

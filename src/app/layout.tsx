@@ -85,13 +85,13 @@ export default function RootLayout({
               </Link>
               <nav
                 aria-label="Primary navigation"
-                className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted"
+                className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted"
               >
                 {navItems.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="hover:text-ink"
+                    className="inline-flex min-h-11 items-center hover:text-ink"
                   >
                     {item.label}
                   </Link>
@@ -131,13 +131,13 @@ export default function RootLayout({
               </div>
               <nav
                 aria-label="Footer navigation"
-                className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted"
+                className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted"
               >
                 {navItems.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="hover:text-ink"
+                    className="inline-block py-3 hover:text-ink"
                   >
                     {item.label}
                   </Link>

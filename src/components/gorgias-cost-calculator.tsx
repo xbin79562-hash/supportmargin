@@ -1,12 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import pricingCatalog from "@/data/pricing-catalog.json";
-import {
-  AFFILIATE_FALLBACK_HREF,
-  affiliateLinks,
-  getAffiliateUrl,
-} from "@/config/affiliates";
+import VendorCta from "@/components/vendor-cta";
 import {
   AI_COVERAGE_LABELS,
   buildComparisonBrief,
@@ -36,7 +33,6 @@ const CALCULATOR_SUB_ID = "gorgias_calc";
 const PRICING_ALERT_MAILTO =
   "mailto:editor@supportmargin.com?subject=SupportMargin%20pricing%20alert%20request";
 const catalog = pricingCatalog as unknown as PricingCatalog;
-const PRICING_LABEL = catalog.pricingLabel;
 const MONTHS_PER_YEAR = catalog.monthsPerYear;
 const GORGIAS_TIERS = getGorgiasTiers();
 
@@ -291,6 +287,17 @@ export default function GorgiasCostCalculator() {
     [inputs, assumptions],
   );
 
+  // Closing strip: the cheapest modeled alternative at the visitor's own
+  // numbers, computed live from the same scenario as the cards above.
+  const bestCard = model.comparisons.reduce((a, b) => {
+    const av = inputs.billing === "annual" ? a.annual : a.monthly;
+    const bv = inputs.billing === "annual" ? b.annual : b.monthly;
+    return bv < av ? b : a;
+  });
+  const bestMonthly =
+    inputs.billing === "annual" ? bestCard.annual : bestCard.monthly;
+  const bestDelta = currentMonthly - bestMonthly;
+
   function applyPreset(preset: StorePreset) {
     setInputs((current) => ({ ...current, ...preset.inputs }));
   }
@@ -306,7 +313,7 @@ export default function GorgiasCostCalculator() {
             Scenario inputs
           </h2>
           <p className="mt-2 text-xs leading-6 text-muted">
-            {PRICING_LABEL}. Outputs are scenario results, not vendor quotes.
+            Outputs are scenario results, not vendor quotes.
           </p>
 
           <div className="mt-7">
@@ -418,7 +425,7 @@ export default function GorgiasCostCalculator() {
               Editable pricing assumptions
             </summary>
             <p className="mt-3 text-xs leading-6 text-muted">
-              {PRICING_LABEL}. Overages beyond plan AI allowances can be
+              Overages beyond plan AI allowances can be
               higher; adjust the AI fee directly to test that risk.
             </p>
 
@@ -504,7 +511,7 @@ export default function GorgiasCostCalculator() {
             Gorgias-style modeled baseline
           </h2>
           <p className="mt-2 max-w-2xl text-xs leading-6 text-muted">
-            {PRICING_LABEL}. Auto mode selects the cheapest eligible Helpdesk
+            Auto mode selects the cheapest eligible Helpdesk
             tier; AI resolutions are charged on top of ticket overages.
           </p>
 
@@ -574,7 +581,7 @@ export default function GorgiasCostCalculator() {
               <p className="text-xs uppercase tracking-[0.14em] text-muted">
                 Effective cost / ticket
               </p>
-              <p className="mt-1 font-serif text-2xl">
+              <p className="tnum mt-1 font-serif text-2xl">
                 {formatCostPerTicket(
                   computeEffectiveCostPerTicket(
                     model.gorgias.monthly,
@@ -593,7 +600,7 @@ export default function GorgiasCostCalculator() {
               <p className="text-xs uppercase tracking-[0.14em] text-muted">
                 Variable usage share
               </p>
-              <p className="mt-1 font-serif text-2xl">
+              <p className="tnum mt-1 font-serif text-2xl">
                 {formatVariableUsageShare(
                   computeVariableUsageShare(model.gorgias),
                 )}
@@ -609,7 +616,7 @@ export default function GorgiasCostCalculator() {
               <p className="text-xs uppercase tracking-[0.14em] text-muted">
                 Effective monthly — monthly plan
               </p>
-              <p className="mt-1 font-serif text-2xl">
+              <p className="tnum mt-1 font-serif text-2xl">
                 {money(monthlyModel.gorgias.monthly)}
               </p>
             </div>
@@ -617,7 +624,7 @@ export default function GorgiasCostCalculator() {
               <p className="text-xs uppercase tracking-[0.14em] text-muted">
                 Effective monthly — annual plan
               </p>
-              <p className="mt-1 font-serif text-2xl">
+              <p className="tnum mt-1 font-serif text-2xl">
                 {money(annualModel.gorgias.monthly)}
               </p>
             </div>
@@ -646,7 +653,6 @@ export default function GorgiasCostCalculator() {
           </h2>
           <CopyComparisonBriefButton text={brief} />
         </div>
-        <p className="mt-3 text-xs text-muted">{PRICING_LABEL}</p>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
           Each card uses its own published billing structure. Text, HelpDesk
           and LiveChat share the unified Text-family per-seat pricing, with
@@ -657,10 +663,6 @@ export default function GorgiasCostCalculator() {
 
         <div className="mt-8 grid gap-5 lg:grid-cols-2">
           {model.comparisons.map((card) => {
-            const href = getAffiliateUrl(card.key, CALCULATOR_SUB_ID);
-            const pending =
-              !affiliateLinks[card.key].href.trim() ||
-              href === AFFILIATE_FALLBACK_HREF;
             const delta = (inputs.billing === "annual" ? card.annual : card.monthly) - currentMonthly;
             const meta = getProductDisplayMeta(card.key);
             const cardPerTicket = computeEffectiveCostPerTicket(
@@ -671,7 +673,7 @@ export default function GorgiasCostCalculator() {
             return (
               <article
                 key={card.key}
-                className="flex flex-col border border-line p-5"
+                className="card flex flex-col p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
                   <div>
@@ -732,30 +734,45 @@ export default function GorgiasCostCalculator() {
                 <ProductFitNotes meta={meta} />
 
                 <div className="mt-auto border-t border-line pt-5">
-                  {pending ? (
-                    <button
-                      type="button"
-                      disabled
-                      className="inline-flex cursor-not-allowed items-center justify-center border border-line px-4 py-2 text-xs uppercase tracking-[0.12em] text-muted"
-                    >
-                      No active partner link
-                    </button>
-                  ) : (
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="sponsored nofollow noopener"
-                      className="inline-flex items-center gap-1.5 border border-accent px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] text-accent hover:bg-highlight"
-                    >
-                      Review on vendor site
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
+                  <VendorCta
+                    affiliateKey={card.key}
+                    subId={CALCULATOR_SUB_ID}
+                    modeledMonthly={
+                      inputs.billing === "annual" ? card.annual : card.monthly
+                    }
+                  />
                 </div>
               </article>
             );
           })}
         </div>
+
+        {bestDelta > 0 ? (
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-card border border-accent/50 bg-accent-soft/50 p-5 shadow-card">
+            <p className="max-w-xl text-sm leading-7">
+              At your numbers,{" "}
+              <span className="font-medium">{bestCard.label}</span> models{" "}
+              <span className="tnum font-medium text-positive">
+                {money(bestDelta)}/mo less
+              </span>{" "}
+              than the Gorgias baseline.
+              {bestCard.key === "zipchat"
+                ? " Zipchat is presented as modeled data only on this site — it has no partner link yet."
+                : ""}
+            </p>
+            {bestCard.key === "zipchat" ? (
+              <Link href="/zipchat-pricing" className="btn-vendor">
+                See the Zipchat pricing breakdown →
+              </Link>
+            ) : (
+              <VendorCta
+                affiliateKey={bestCard.key}
+                subId={CALCULATOR_SUB_ID}
+                modeledMonthly={bestMonthly}
+              />
+            )}
+          </div>
+        ) : null}
 
         <p className="mt-10 border-t border-line pt-6 text-xs leading-5 text-muted">
           Want an email if these 6 vendors change public pricing?{" "}

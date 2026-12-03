@@ -249,14 +249,14 @@ export default function GorgiasCostCalculatorPage() {
           <p className="text-xs text-muted">No JavaScript required to read.</p>
         </div>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">
-          {PRICING_LABEL}. Snapshot assumes {inputs.aiRate}% AI resolution,{" "}
+          Snapshot assumes {inputs.aiRate}% AI resolution,{" "}
           {inputs.seats} seats and monthly billing across four common
           e-commerce ticket volumes. The final column is the all-in cost per
           ticket at the {inputs.tickets.toLocaleString("en-US")}-ticket default
           scenario.
         </p>
         <div className="mt-8 overflow-x-auto">
-          <table className="w-full min-w-[60rem] border-collapse text-left text-sm">
+          <table className="data-table w-full min-w-[60rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-[0.12em] text-muted">
                 <th className="py-3 pr-6 font-medium">Product</th>
@@ -329,7 +329,7 @@ export default function GorgiasCostCalculatorPage() {
           Related research
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="border border-line p-5">
+          <div className="card p-5">
             <Link
               href="/blog"
               className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
@@ -341,7 +341,7 @@ export default function GorgiasCostCalculatorPage() {
             </p>
           </div>
           {firstPost ? (
-            <div className="border border-line p-5">
+            <div className="card p-5">
               <Link
                 href={`/blog/${firstPost.slug}`}
                 className="text-sm font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
