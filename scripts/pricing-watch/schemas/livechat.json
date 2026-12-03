@@ -1,0 +1,1 @@
+{"baseSelector":"article.c-ptx-card","fields":[{"name":"plan","selector":"h2","type":"text"},{"name":"card_text","type":"text"}],"name":"livechat_plan_cards"}

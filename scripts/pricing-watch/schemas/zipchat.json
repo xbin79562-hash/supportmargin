@@ -1,0 +1,1 @@
+{"baseSelector":"article.alt-plan-card","fields":[{"name":"plan","selector":"h3","type":"text"},{"name":"card_text","type":"text"}],"name":"zipchat_plan_cards"}

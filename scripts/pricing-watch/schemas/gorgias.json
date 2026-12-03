@@ -1,0 +1,1 @@
+{"baseSelector":"article","fields":[{"name":"tier","selector":"h3","type":"text"},{"name":"headline_price","selector":"span.text-h3","type":"text"},{"fields":[{"name":"row_text","type":"text"}],"name":"rows","selector":"div[class*='justify-between']","type":"list"},{"name":"card_text","type":"text"}],"name":"gorgias_pricing_cards"}
