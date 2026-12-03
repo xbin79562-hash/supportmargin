@@ -63,10 +63,9 @@ Annual rates are distinct per-month rates, not a monthly figure multiplied by 12
 | Smartsupp (`smartsupp`) | Plus seat plan + 4 Mira AI packs | $115.00 | $89.00 | $1,068.00 | −$625.00 |
 | Text (`text`) | Growth, per-seat + AI packs | $396.00 | $356.00 | $4,272.00 | −$344.00 |
 | HelpDesk (`helpdesk`) | Shares Text unified pricing | $396.00 | $356.00 | $4,272.00 | −$344.00 |
-| LiveChat (`livechat`) | Team, 2 human-chat seats | $118.00 | $98.00 | $1,176.00 | −$622.00 |
 | Zipchat AI (`zipchat`) — **no active partner link** | Pro tier, 1,000 modeled AI replies | $300.00 | $240.00 | $2,880.00 | −$440.00 |
 
-**modeled estimates based on public November 2026 pricing — verify live pricing on vendor site.** Smartsupp's Mira AI add-on is modeled as packs of 100 AI chats; LiveChat covers human chat seats only, with AI add-ons billed separately; Text and HelpDesk share one unified per-seat structure with AI resolutions included in packs; Zipchat AI is modeled at an editable 2.5 AI replies per resolved conversation.
+**modeled estimates based on public November 2026 pricing — verify live pricing on vendor site.** Smartsupp's Mira AI add-on is modeled as packs of 100 AI chats; Text and HelpDesk share one unified per-seat structure with AI resolutions included in packs; Zipchat AI is modeled at an editable 2.5 AI replies per resolved conversation.
 
 **Mandatory human check before approval:** the owner must verify whether each alternative uses seat-based billing or ticket-overage billing, and whether any separate per-resolution AI fee applies. Do not treat a lower modeled number as a cheaper real quote until that check is done.
 
