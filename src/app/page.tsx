@@ -74,6 +74,7 @@ const pageSections = [
   { id: "directory", number: "02", label: "Tool directory" },
   { id: "framework", number: "03", label: "Framework" },
   { id: "method", number: "04", label: "Method" },
+  { id: "about", number: "05", label: "About" },
 ];
 
 const scopeNotes = [
@@ -481,6 +482,22 @@ export default function Home() {
           , based on public vendor pricing. Verify live pricing before any
           decision.
         </p>
+      </section>
+
+      <section id="about" className="scroll-mt-8 py-16 sm:py-20">
+        <SectionHeading number="05" id="about-heading" title="About" />
+        <div className="mt-10 max-w-2xl">
+          <p className="font-serif text-xl">Isaias</p>
+          <p className="mt-1 text-xs uppercase tracking-[0.14em] text-muted">
+            Founder &amp; Editor, SupportMargin
+          </p>
+          <p className="mt-4 text-sm leading-7 text-muted">
+            Isaias runs SupportMargin as an independent research project that
+            models what customer-support tools really cost for Shopify and DTC
+            teams, working only from vendors&apos; published pricing — no
+            sponsored placements, no pay-to-rank.
+          </p>
+        </div>
       </section>
     </>
   );

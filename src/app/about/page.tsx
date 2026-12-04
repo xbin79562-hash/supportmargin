@@ -108,6 +108,19 @@ export default function AboutPage() {
               page.
             </p>
           </section>
+
+          <section className="border-t border-line pt-10">
+            <p className="font-serif text-xl">Isaias</p>
+            <p className="mt-1 text-xs uppercase tracking-[0.14em] text-muted">
+              Founder &amp; Editor, SupportMargin
+            </p>
+            <p className="mt-4 text-sm leading-7 text-muted">
+              Isaias runs SupportMargin as an independent research project
+              that models what customer-support tools really cost for Shopify
+              and DTC teams, working only from vendors&apos; published
+              pricing — no sponsored placements, no pay-to-rank.
+            </p>
+          </section>
         </div>
       </div>
     </article>
