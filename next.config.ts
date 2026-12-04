@@ -11,6 +11,13 @@ const blogMarkdownIncludes = ["./src/content/blog/**/*"];
 
 const nextConfig: NextConfig = {
   /* config options here */
+  experimental: {
+    // The Tailwind stylesheet is ~6 KB gzipped, so inlining it in <head>
+    // removes the render-blocking stylesheet request Lighthouse flagged
+    // (~150 ms wasted) at the cost of re-sending those bytes with each
+    // page's HTML — the right trade for mostly first-visit search traffic.
+    inlineCss: true,
+  },
   cacheComponents: true,
   partialPrefetching: true,
   outputFileTracingIncludes: {
