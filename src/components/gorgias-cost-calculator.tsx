@@ -191,6 +191,27 @@ function RangeField({
   value: number;
   onChange: (value: number) => void;
 }) {
+  // Typing stays local until blur/Enter: clamping on every keystroke broke
+  // normal typing (clearing 1000 to type 2000 snapped to the 100 minimum,
+  // then the next digits piled up to the 5000 maximum). Clamp only on commit;
+  // an empty or invalid draft reverts to the current value.
+  const [draft, setDraft] = useState(String(value));
+
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  function commit(raw: string) {
+    const parsed = Number(raw);
+    if (raw.trim() === "" || !Number.isFinite(parsed)) {
+      setDraft(String(value));
+      return;
+    }
+    const next = clamp(parsed, min, max);
+    setDraft(String(next));
+    if (next !== value) onChange(next);
+  }
+
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
@@ -203,11 +224,13 @@ function RangeField({
           min={min}
           max={max}
           step={step}
-          value={value}
+          value={draft}
           aria-label={`${label} value`}
-          onChange={(event) =>
-            onChange(clamp(Number(event.target.value), min, max))
-          }
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={(event) => commit(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+          }}
           className="w-24 border-b border-line bg-transparent pb-1 text-right font-mono text-sm focus:border-accent focus:outline-none"
         />
       </div>

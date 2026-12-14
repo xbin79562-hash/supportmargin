@@ -9,7 +9,10 @@ const corsHeaders = {
 const successHeaders = {
   ...corsHeaders,
   "Content-Type": "application/json; charset=utf-8",
-  "Cache-Control": "public, max-age=3600, s-maxage=86400",
+  // Estimates are computed per request: a shared cache keyed without the
+  // query string served the first response ($740 default) for every
+  // parameter set, including invalid ones. Never cache success responses.
+  "Cache-Control": "no-store",
 };
 
 const errorHeaders = {

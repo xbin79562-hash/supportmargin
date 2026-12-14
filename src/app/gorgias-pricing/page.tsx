@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AffiliateNotice from "@/components/affiliate-notice";
+import PriceAlertForm from "@/components/price-alert-form";
 import JsonLd from "@/components/json-ld";
 import {
   computeScenario,
@@ -465,6 +466,13 @@ export default function GorgiasPricingPage() {
             public pricing, with the trade-offs the totals cannot show.
           </p>
         </div>
+      </section>
+
+      <section
+        className="mt-16 border-t border-line pt-10"
+        aria-label="Gorgias pricing change alerts"
+      >
+        <PriceAlertForm defaultVendor="gorgias" />
       </section>
 
       <section className="mt-16 border-t border-line pt-10" aria-labelledby="faq">

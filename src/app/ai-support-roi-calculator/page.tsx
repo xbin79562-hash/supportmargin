@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AiRoiCalculator from "@/components/ai-roi-calculator";
 import AffiliateNotice from "@/components/affiliate-notice";
+import PriceAlertForm from "@/components/price-alert-form";
 import VendorCta from "@/components/vendor-cta";
 import JsonLd from "@/components/json-ld";
 
@@ -568,6 +569,13 @@ export default function AiSupportRoiCalculatorPage() {
             </p>
           </div>
         </div>
+      </section>
+
+      <section
+        className="mt-16 border-t border-line pt-10"
+        aria-label="Helpdesk pricing change alerts"
+      >
+        <PriceAlertForm defaultVendor="all" />
       </section>
 
       <p className="mt-14 border-t border-line pt-6 text-xs leading-6 text-muted">

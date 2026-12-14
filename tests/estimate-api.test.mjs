@@ -40,10 +40,9 @@ test("GET with default parameters returns 200 and matches engine output", async 
 
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), "application/json; charset=utf-8");
-  assert.equal(
-    response.headers.get("cache-control"),
-    "public, max-age=3600, s-maxage=86400",
-  );
+  // Per-request estimates must never be served from a shared cache:
+  // the old public cache returned the $740 default for any parameters.
+  assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
 
   const body = await response.json();
